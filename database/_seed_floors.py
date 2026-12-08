@@ -7,7 +7,8 @@ Safe to import without side effects; only writes to SQLite when invoked explicit
 
 import os
 import sqlite3
-from typing import List, Tuple
+from typing import Any, List, Tuple
+from database.db import is_postgres_connection
 
 FLOORS_DATA: List[Tuple[int, str, str]] = [
     (-2, "Basement 2 (Ground Floor 2)", "maps/basement2 (Underground 2).svg"),
@@ -19,13 +20,14 @@ FLOORS_DATA: List[Tuple[int, str, str]] = [
 ]
 
 
-def seed_floors(conn: sqlite3.Connection) -> int:
+def seed_floors(conn: Any) -> int:
     """Insert or update the Main Academic Block building and its 6 floors."""
-    conn.execute("PRAGMA foreign_keys = ON;")
+    if not is_postgres_connection(conn):
+        conn.execute("PRAGMA foreign_keys = ON;")
     with conn:
         conn.execute(
-            "INSERT OR IGNORE INTO buildings (building_code, building_name, description) "
-            "VALUES (?, ?, ?)",
+            "INSERT INTO buildings (building_code, building_name, description) "
+            "VALUES (?, ?, ?) ON CONFLICT (building_code) DO NOTHING",
             (
                 "MAIN",
                 "Main Academic Block",

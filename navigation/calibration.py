@@ -20,8 +20,7 @@ silently added into user-facing metre totals.
 
 from dataclasses import dataclass
 import math
-import sqlite3
-from typing import Dict, Tuple
+from typing import Any, Dict, Tuple
 
 
 HORIZONTAL_CORRIDOR_METRES = 40.0
@@ -160,7 +159,7 @@ def edge_routing_weight(edge) -> float:
     return float(edge.distance_metres)
 
 
-def calibrate_database_edges(conn: sqlite3.Connection) -> Dict[str, int]:
+def calibrate_database_edges(conn: Any) -> Dict[str, int]:
     """
     Recalculate all horizontal (same-floor, non-staircase) navigation edges in
     SQLite using per-floor anisotropic calibration (40 m horizontal × 30 m vertical)

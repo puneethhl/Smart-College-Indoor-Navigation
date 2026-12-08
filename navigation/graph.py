@@ -12,8 +12,7 @@ Public Navigation Filtering:
 
 from dataclasses import dataclass, field
 import re
-import sqlite3
-from typing import Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from database.db import get_db
 
@@ -194,12 +193,13 @@ class NavigationGraph:
 
 
 def load_navigation_graph(
-    db: Optional[sqlite3.Connection] = None,
+    db: Optional[Any] = None,
     blocked_edge_ids: Optional[Set[int]] = None,
 ) -> NavigationGraph:
     """
-    Construct a NavigationGraph directly from SQLite tables:
-    `navigation_nodes`, `navigation_edges`, `rooms`, `floors`, `staircases`, and `navigation_settings`.
+    Construct a NavigationGraph from the active SQLite or PostgreSQL database:
+    `navigation_nodes`, `navigation_edges`, `rooms`, `floors`, `staircases`,
+    `facilities`, and `navigation_settings`.
     """
     conn = db or get_db()
     extra_blocked = blocked_edge_ids or set()
@@ -213,51 +213,37 @@ def load_navigation_graph(
     stair_pen = float(settings_map.get("stair_penalty_seconds", "15.0"))
     max_limit = int(settings_map.get("max_route_search_limit", "15"))
 
-    room_cols = {r["name"] for r in conn.execute("PRAGMA table_info(rooms);").fetchall()}
-    node_cols = {r["name"] for r in conn.execute("PRAGMA table_info(navigation_nodes);").fetchall()}
-    edge_cols = {r["name"] for r in conn.execute("PRAGMA table_info(navigation_edges);").fetchall()}
-
-    restricted_rooms: Set[int] = set()
-    if "is_restricted" in room_cols:
-        for rr in conn.execute("SELECT id FROM rooms WHERE is_restricted = 1;").fetchall():
-            restricted_rooms.add(rr["id"])
+    restricted_rooms: Set[int] = {
+        int(rr["id"])
+        for rr in conn.execute("SELECT id FROM rooms WHERE COALESCE(is_restricted, 0) = 1;").fetchall()
+    }
 
     staircases: Dict[int, Dict] = {}
-    stair_tbl = conn.execute(
-        "SELECT name FROM sqlite_master WHERE type='table' AND name='staircases';"
-    ).fetchone()
-    if stair_tbl:
-        stair_rows = conn.execute(
-            """SELECT s.id, s.stair_code, s.floor_id, s.entry_node_id, s.landing_node_id,
-                      s.x_coord, s.y_coord, s.label, s.connects_to_floors, s.is_verified,
-                      f.floor_number, f.floor_name
-               FROM staircases s
-               JOIN floors f ON s.floor_id = f.id;"""
-        ).fetchall()
-        for sr in stair_rows:
-            staircases[sr["id"]] = dict(sr)
+    stair_rows = conn.execute(
+        """SELECT s.id, s.stair_code, s.floor_id, s.entry_node_id, s.landing_node_id,
+                  s.x_coord, s.y_coord, s.label, s.connects_to_floors, s.is_verified,
+                  f.floor_number, f.floor_name
+           FROM staircases s
+           JOIN floors f ON s.floor_id = f.id;"""
+    ).fetchall()
+    for sr in stair_rows:
+        staircases[sr["id"]] = dict(sr)
 
-    fac_tbl = conn.execute(
-        "SELECT name FROM sqlite_master WHERE type='table' AND name='facilities';"
-    ).fetchone()
-    fac_join = "LEFT JOIN facilities fac ON n.facility_id = fac.id" if fac_tbl else ""
-    fac_select = "fac.facility_name AS live_facility_name" if fac_tbl else "NULL AS live_facility_name"
-
-    node_restr_expr = "n.is_restricted" if "is_restricted" in node_cols else "0 AS is_restricted"
     node_rows = conn.execute(
-        f"""SELECT n.id, n.floor_id, f.floor_number, f.floor_name,
-                   n.node_type, n.x_coord, n.y_coord,
-                   n.room_id, n.facility_id, n.staircase_id,
-                   n.door_angle, {node_restr_expr}, n.label, s.stair_code,
-                   r.room_number AS live_room_number,
-                   r.room_name AS live_room_name,
-                   {fac_select}
-            FROM navigation_nodes n
-            JOIN floors f ON n.floor_id = f.id
-            LEFT JOIN staircases s ON n.staircase_id = s.id
-            LEFT JOIN rooms r ON n.room_id = r.id
-            {fac_join}
-            ORDER BY n.id ASC;"""
+        """SELECT n.id, n.floor_id, f.floor_number, f.floor_name,
+                  n.node_type, n.x_coord, n.y_coord,
+                  n.room_id, n.facility_id, n.staircase_id,
+                  n.door_angle, COALESCE(n.is_restricted, 0) AS is_restricted,
+                  n.label, s.stair_code,
+                  r.room_number AS live_room_number,
+                  r.room_name AS live_room_name,
+                  fac.facility_name AS live_facility_name
+           FROM navigation_nodes n
+           JOIN floors f ON n.floor_id = f.id
+           LEFT JOIN staircases s ON n.staircase_id = s.id
+           LEFT JOIN rooms r ON n.room_id = r.id
+           LEFT JOIN facilities fac ON n.facility_id = fac.id
+           ORDER BY n.id ASC;"""
     ).fetchall()
 
     graph = NavigationGraph(
@@ -302,12 +288,12 @@ def load_navigation_graph(
         if node.facility_id is not None:
             graph.facility_to_nodes.setdefault(node.facility_id, []).append(node.id)
 
-    conn_ver_expr = "connection_verified" if "connection_verified" in edge_cols else "1 AS connection_verified"
     edge_rows = conn.execute(
-        f"""SELECT id, start_node_id, end_node_id, distance_metres,
-                   edge_type, is_blocked, is_verified, {conn_ver_expr}
-            FROM navigation_edges
-            ORDER BY id ASC;"""
+        """SELECT id, start_node_id, end_node_id, distance_metres,
+                  edge_type, is_blocked, is_verified,
+                  COALESCE(connection_verified, 1) AS connection_verified
+           FROM navigation_edges
+           ORDER BY id ASC;"""
     ).fetchall()
 
     for er in edge_rows:

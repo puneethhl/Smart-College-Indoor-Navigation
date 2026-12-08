@@ -13,7 +13,8 @@ IMPORTANT RULE:
 
 import os
 import sqlite3
-from typing import Dict, List, Tuple
+from typing import Any, Dict, List, Tuple
+from database.db import is_postgres_connection
 
 VERIFIED_FACILITIES: List[Tuple[int, str, str, str, float, float, float, float, str]] = [
     (0, "110 Boys Washroom", "Restroom (Men)", "facility-boys-washroom-110",
@@ -55,12 +56,13 @@ FACILITY_CORRIDOR_ANCHORS: Dict[str, Tuple[float, float]] = {
 }
 
 
-def seed_facilities(conn: sqlite3.Connection) -> int:
+def seed_facilities(conn: Any) -> int:
     """
     Insert or update blueprint-verified facilities into `facilities` without
     removing or overwriting any user-added facilities.
     """
-    conn.execute("PRAGMA foreign_keys = ON;")
+    if not is_postgres_connection(conn):
+        conn.execute("PRAGMA foreign_keys = ON;")
     floors = {
         r[0]: r[1]
         for r in conn.execute("SELECT floor_number, id FROM floors;").fetchall()

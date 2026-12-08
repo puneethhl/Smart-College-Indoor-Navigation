@@ -34,7 +34,7 @@ from pathlib import Path
 from flask import Flask, Response, jsonify, render_template, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from config import config_map, ProductionConfig, resolve_database_path
+from config import config_map, normalize_database_url, ProductionConfig, resolve_database_path
 
 
 _default_log_level = "INFO" if os.getenv("FLASK_ENV", "").lower() == "production" else "DEBUG"
@@ -79,12 +79,19 @@ def create_app(env: str | None = None) -> Flask:
     )
 
     app.config.from_object(cfg_class)
+    app.config["_INITIAL_DATABASE_PATH"] = app.config.get("DATABASE_PATH")
 
-    # Honor runtime COLLEGE_NAV_DATABASE_PATH overrides (e.g. /var/data/campus.db on Render)
-    if os.getenv("COLLEGE_NAV_DATABASE_PATH", "").strip():
+    # Honor runtime DATABASE_URL (Neon PostgreSQL) or COLLEGE_NAV_DATABASE_PATH (local SQLite)
+    runtime_db_url = normalize_database_url(os.getenv("DATABASE_URL"))
+    if runtime_db_url:
+        app.config["DATABASE_URL"] = runtime_db_url
+        app.config["DB_BACKEND"] = "postgres"
+    elif os.getenv("COLLEGE_NAV_DATABASE_PATH", "").strip():
         resolved_db = resolve_database_path()
         app.config["DATABASE_PATH"] = resolved_db
         app.config["DATABASE_DIR"] = resolved_db.parent
+        app.config["_INITIAL_DATABASE_PATH"] = resolved_db
+        app.config["DB_BACKEND"] = "sqlite"
 
     if env == "production":
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
@@ -107,11 +114,9 @@ def create_app(env: str | None = None) -> Flask:
 
 def _ensure_directories(app: Flask) -> None:
     """Create parent runtime directories without modifying or overwriting any database file."""
-    db_parent = Path(app.config["DATABASE_PATH"]).parent
-    dirs = [
-        db_parent,
-        Path(app.config["MAPS_FOLDER"]),
-    ]
+    dirs = [Path(app.config["MAPS_FOLDER"])]
+    if app.config.get("DB_BACKEND") != "postgres":
+        dirs.insert(0, Path(app.config["DATABASE_PATH"]).parent)
     for d in dirs:
         d.mkdir(parents=True, exist_ok=True)
     logger.debug("Runtime directories verified.")

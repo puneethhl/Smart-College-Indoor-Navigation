@@ -191,14 +191,13 @@ def get_floor_rooms(floor_id: int):
     if not floor:
         return jsonify({"error": "Floor not found", "floor_id": floor_id}), 404
 
-    room_cols = {c["name"] for c in query_db("PRAGMA table_info(rooms);")}
-    restr_expr = "is_restricted" if "is_restricted" in room_cols else "0 AS is_restricted"
     rows = query_db(
-        f"""SELECT id, floor_id, room_number, room_name, department, category, svg_element_id, {restr_expr}, description
-            FROM rooms
-            WHERE floor_id = ?
-            ORDER BY room_number ASC;""",
-        (floor_id,)
+        """SELECT id, floor_id, room_number, room_name, department, category,
+                  svg_element_id, COALESCE(is_restricted, 0) AS is_restricted, description
+           FROM rooms
+           WHERE floor_id = ?
+           ORDER BY room_number ASC;""",
+        (floor_id,),
     )
 
     door_rows = query_db(

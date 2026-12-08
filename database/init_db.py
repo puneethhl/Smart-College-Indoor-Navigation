@@ -1,31 +1,25 @@
 """
-database/init_db.py — Database Initialization Script
-====================================================
-Initializes the SQLite database from `schema.sql` and sets up default system
-configuration parameters in `navigation_settings`.
+database/init_db.py — Dual SQLite & PostgreSQL Schema Initialization
+====================================================================
+Initializes the database schema from `schema.sql` (SQLite) or
+`schema_postgres.sql` (PostgreSQL / Neon) and seeds default algorithmic
+parameters in `navigation_settings`.
 
 Rules adhered to:
 - Enforces foreign keys.
-- Sets up tables, indexes, and constraints.
+- Sets up tables, indexes, and constraints for the active dialect.
 - Seeds ONLY algorithmic/system parameters in `navigation_settings`.
 - Does NOT insert any invented college buildings, rooms, nodes, or fake distances.
-
-Usage:
-    # Standalone execution via PowerShell:
-    cd "c:\\MINI PROJECT 5TH SEM\\College_Navigation"
-    ..\\.venv\\Scripts\\python.exe database\\init_db.py
-
-    # Optional: Reset database from scratch:
-    ..\\.venv\\Scripts\\python.exe database\\init_db.py --drop
+- Never uses a hardcoded administrator password.
 """
 
-
-import os
-import sys
 import argparse
 import logging
+import os
 from pathlib import Path
-from typing import Optional
+import re
+import sys
+from typing import List, Optional, Union
 
 from werkzeug.security import generate_password_hash
 
@@ -33,109 +27,150 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
-from config import resolve_database_path
-from database.db import _create_connection
+from config import normalize_database_url, redact_database_url, resolve_database_path
+from database.db import _create_connection, is_postgres_connection, list_tables
 
 logging.basicConfig(level=logging.INFO, format="[%(asctime)s] %(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
 
 SCHEMA_PATH = Path(__file__).resolve().parent / "schema.sql"
+POSTGRES_SCHEMA_PATH = Path(__file__).resolve().parent / "schema_postgres.sql"
+
+EXPECTED_TABLES = {
+    "buildings",
+    "floors",
+    "rooms",
+    "facilities",
+    "navigation_nodes",
+    "staircases",
+    "navigation_edges",
+    "administrators",
+    "uploaded_maps",
+    "navigation_settings",
+}
+
+DROP_ORDER_TABLES = [
+    "navigation_edges",
+    "staircases",
+    "navigation_nodes",
+    "uploaded_maps",
+    "facilities",
+    "rooms",
+    "floors",
+    "buildings",
+    "administrators",
+    "navigation_settings",
+]
 
 DEFAULT_NAVIGATION_SETTINGS = [
     (
         "walking_speed_mps",
         "1.4",
         "float",
-        "Average human indoor walking speed in metres per second (1.4 m/s ~ 5.0 km/h)."
+        "Average human indoor walking speed in metres per second (1.4 m/s ~ 5.0 km/h).",
     ),
     (
         "stair_penalty_seconds",
         "15.0",
         "float",
-        "Time penalty (in seconds) added for each staircase transition between floors."
+        "Time penalty (in seconds) added for each staircase transition between floors.",
     ),
     (
         "elevator_wait_seconds",
         "30.0",
         "float",
-        "Average wait and transit delay (in seconds) when taking an elevator."
+        "Average wait and transit delay (in seconds) when taking an elevator.",
     ),
     (
         "k_shortest_paths_count",
         "3",
         "int",
-        "Default number of loopless alternative routes computed by Yen's algorithm."
+        "Default number of loopless alternative routes computed by Yen's algorithm.",
     ),
     (
         "accessible_only_default",
         "0",
         "boolean",
-        "Default preference for step-free routes (1 = avoid stairs, 0 = all walkable paths)."
+        "Default preference for step-free routes (1 = avoid stairs, 0 = all walkable paths).",
     ),
     (
         "map_coordinate_scale",
         "1.0",
         "float",
-        "Global conversion ratio from SVG canvas pixel coordinates to real-world metres."
+        "Global conversion ratio from SVG canvas pixel coordinates to real-world metres.",
     ),
     (
         "max_route_search_limit",
         "15",
         "int",
-        "Configurable maximum number of distinct loopless alternative routes searched by Yen's algorithm."
+        "Configurable maximum number of distinct loopless alternative routes searched by Yen's algorithm.",
     ),
 ]
 
 
+def split_sql_statements(sql_script: str) -> List[str]:
+    """Split a DDL SQL script on top-level semicolons while ignoring `--` line comments."""
+    cleaned_lines = []
+    for line in sql_script.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("--"):
+            continue
+        cleaned_lines.append(line)
+    joined = "\n".join(cleaned_lines)
+    stmts = [part.strip() for part in re.split(r";\s*(?:\n|$)", joined) if part.strip()]
+    return stmts
+
+
+def _resolve_target(db_path: Optional[Union[str, Path]]) -> Union[str, Path]:
+    if db_path is not None:
+        return db_path
+    env_url = normalize_database_url(os.getenv("DATABASE_URL"))
+    if env_url:
+        return env_url
+    return resolve_database_path()
+
+
 def init_database(
-    db_path: Optional[Path] = None,
-    drop_existing: bool = False
+    db_path: Optional[Union[str, Path]] = None,
+    drop_existing: bool = False,
 ) -> None:
     """
-    Initialize SQLite database schema and seed algorithm settings.
-
-    Parameters
-    ----------
-    db_path : Optional[Path]
-        Target SQLite database path. Defaults to BaseConfig.DATABASE_PATH.
-    drop_existing : bool
-        If True, drops existing tables before re-creating the schema.
+    Initialize database schema (SQLite or PostgreSQL) and seed algorithm settings.
     """
-    target_path = db_path or resolve_database_path()
-    logger.info("Initializing database at: %s", target_path)
+    target = _resolve_target(db_path)
+    safe_target = redact_database_url(target) if isinstance(target, str) else str(target)
+    logger.info("Initializing database at: %s", safe_target)
 
-    if not SCHEMA_PATH.exists():
-        raise FileNotFoundError(f"Schema file not found at {SCHEMA_PATH}")
+    conn = _create_connection(target)
+    is_pg = is_postgres_connection(conn)
+    schema_file = POSTGRES_SCHEMA_PATH if is_pg else SCHEMA_PATH
 
-    with open(SCHEMA_PATH, "r", encoding="utf-8") as f:
-        schema_sql = f.read()
+    if not schema_file.exists():
+        conn.close()
+        raise FileNotFoundError(f"Schema file not found at {schema_file}")
 
-    conn = _create_connection(target_path)
+    schema_sql = schema_file.read_text(encoding="utf-8")
 
     try:
         with conn:
             if drop_existing:
                 logger.warning("Dropping existing tables due to --drop flag...")
-                conn.execute("PRAGMA foreign_keys = OFF;")
-                tables = [
-                    "navigation_edges",
-                    "staircases",
-                    "navigation_nodes",
-                    "uploaded_maps",
-                    "facilities",
-                    "rooms",
-                    "floors",
-                    "buildings",
-                    "administrators",
-                    "navigation_settings",
-                ]
-                for tbl in tables:
-                    conn.execute(f"DROP TABLE IF EXISTS {tbl};")
-                conn.execute("PRAGMA foreign_keys = ON;")
+                if is_pg:
+                    for tbl in DROP_ORDER_TABLES:
+                        conn.execute(f"DROP TABLE IF EXISTS {tbl} CASCADE;")
+                else:
+                    conn.execute("PRAGMA foreign_keys = OFF;")
+                    for tbl in DROP_ORDER_TABLES:
+                        conn.execute(f"DROP TABLE IF EXISTS {tbl};")
+                    conn.execute("PRAGMA foreign_keys = ON;")
                 logger.info("Existing tables dropped.")
 
-            conn.executescript(schema_sql)
-            logger.info("Database schema and indexes created successfully.")
+            if is_pg:
+                for stmt in split_sql_statements(schema_sql):
+                    conn.execute(stmt)
+            else:
+                conn.executescript(schema_sql)  # type: ignore[union-attr]
+            logger.info("Database schema and indexes created successfully (%s).", "postgres" if is_pg else "sqlite")
 
             insert_settings_sql = """
             INSERT INTO navigation_settings (setting_key, setting_value, setting_type, description)
@@ -148,7 +183,6 @@ def init_database(
             logger.info("Seeded %d system navigation parameters.", len(DEFAULT_NAVIGATION_SETTINGS))
 
             ensure_default_admin(conn)
-
     finally:
         conn.close()
 
@@ -181,31 +215,13 @@ def ensure_default_admin(conn) -> None:
     logger.info("Bootstrapped superadmin account '%s' from environment.", default_user)
 
 
-def verify_database(db_path: Optional[Path] = None) -> bool:
-    """
-    Verify that all 10 expected schema tables and navigation parameters exist.
-    """
-    target_path = db_path or resolve_database_path()
-    conn = _create_connection(target_path)
+def verify_database(db_path: Optional[Union[str, Path]] = None) -> bool:
+    """Verify that all 10 expected schema tables and navigation parameters exist."""
+    target = _resolve_target(db_path)
+    conn = _create_connection(target)
     try:
-        tables = [
-            row["name"] for row in conn.execute(
-                "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%';"
-            ).fetchall()
-        ]
-        expected_tables = {
-            "buildings",
-            "floors",
-            "rooms",
-            "facilities",
-            "navigation_nodes",
-            "staircases",
-            "navigation_edges",
-            "administrators",
-            "uploaded_maps",
-            "navigation_settings",
-        }
-        missing = expected_tables - set(tables)
+        tables = set(list_tables(conn))
+        missing = EXPECTED_TABLES - tables
         if missing:
             logger.error("Verification failed! Missing tables: %s", missing)
             return False
@@ -221,11 +237,11 @@ def verify_database(db_path: Optional[Path] = None) -> bool:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Initialize College Navigation SQLite database.")
+    parser = argparse.ArgumentParser(description="Initialize College Navigation database (SQLite or PostgreSQL).")
     parser.add_argument(
         "--drop",
         action="store_true",
-        help="Drop all existing tables before initializing (destructive)."
+        help="Drop all existing tables before initializing (destructive).",
     )
     args = parser.parse_args()
 

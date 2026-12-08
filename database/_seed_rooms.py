@@ -6,6 +6,7 @@ Defines `rooms_data` extracted from verified floor blueprints and provides
 """
 import os
 import sqlite3
+from database.db import is_postgres_connection
 
 rooms_data = [
     (-2, "CSBS-L", "CSBS Lab", "Computer Science & Business Systems", "Laboratory", "room-csbs-lab", "CSBS Department Laboratory"),
@@ -138,17 +139,13 @@ rooms_data = [
     (3, "409", "Room 409", "General", "Classroom", "room-409", "Inner Corridor Room 409"),
 ]
 
-def seed_rooms(conn: sqlite3.Connection) -> int:
+def seed_rooms(conn) -> int:
     """Idempotently seed all verified rooms into `rooms` on the supplied connection."""
-    conn.execute("PRAGMA foreign_keys = ON;")
-    c = conn.cursor()
+    if not is_postgres_connection(conn):
+        conn.execute("PRAGMA foreign_keys = ON;")
     floor_map = {
-        r[0]: r[1] for r in c.execute("SELECT floor_number, id FROM floors").fetchall()
+        r[0]: r[1] for r in conn.execute("SELECT floor_number, id FROM floors").fetchall()
     }
-
-    existing_cols = {r[1] for r in c.execute("PRAGMA table_info(rooms)").fetchall()}
-    if "is_restricted" not in existing_cols:
-        c.execute("ALTER TABLE rooms ADD COLUMN is_restricted INTEGER NOT NULL DEFAULT 0;")
 
     count = 0
     for fl_num, rnum, rname, dept, cat, svg_id, desc in rooms_data:
@@ -161,14 +158,15 @@ def seed_rooms(conn: sqlite3.Connection) -> int:
             if is_restr
             else desc
         )
-        c.execute(
-            """INSERT OR IGNORE INTO rooms
+        conn.execute(
+            """INSERT INTO rooms
                (floor_id, room_number, room_name, department, category, svg_element_id, is_restricted, description)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT (floor_id, room_number) DO NOTHING""",
             (fid, rnum, rname, dept, cat, svg_id, is_restr, row_desc),
         )
         if is_restr:
-            c.execute(
+            conn.execute(
                 "UPDATE rooms SET is_restricted = 1, description = ? WHERE floor_id = ? AND room_number = ?;",
                 (row_desc, fid, rnum),
             )

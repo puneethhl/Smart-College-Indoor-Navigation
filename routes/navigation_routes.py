@@ -75,7 +75,12 @@ def search():
         FROM rooms r
         JOIN floors f ON r.floor_id = f.id
         JOIN buildings b ON f.building_id = b.id
-        WHERE (r.room_number LIKE ? OR r.room_name LIKE ? OR r.department LIKE ? OR r.category LIKE ?)
+        WHERE (
+            LOWER(r.room_number) LIKE LOWER(?)
+            OR LOWER(r.room_name) LIKE LOWER(?)
+            OR LOWER(COALESCE(r.department, '')) LIKE LOWER(?)
+            OR LOWER(r.category) LIKE LOWER(?)
+        )
     """
     room_args = [search_pattern, search_pattern, search_pattern, search_pattern]
     if floor_id:
@@ -103,7 +108,11 @@ def search():
         FROM facilities fac
         JOIN floors f ON fac.floor_id = f.id
         JOIN buildings b ON f.building_id = b.id
-        WHERE (fac.facility_name LIKE ? OR fac.category LIKE ? OR fac.description LIKE ?)
+        WHERE (
+            LOWER(fac.facility_name) LIKE LOWER(?)
+            OR LOWER(fac.category) LIKE LOWER(?)
+            OR LOWER(COALESCE(fac.description, '')) LIKE LOWER(?)
+        )
           AND fac.x_coord IS NOT NULL AND fac.y_coord IS NOT NULL
     """
     fac_args = [search_pattern, search_pattern, search_pattern]

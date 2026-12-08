@@ -20,8 +20,9 @@ Note on Distances:
 import math
 import os
 import sqlite3
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
+from database.db import execute_db, is_postgres_connection
 from navigation.calibration import calibrated_horizontal_distance
 
 
@@ -450,29 +451,28 @@ def _validate_horizontal_segment(
             raise ValueError(f"Floor {lvl}: Edge midpoint {(mx, my)} for {desc} lies outside building!")
 
 
-def seed_navigation_graph(conn: sqlite3.Connection) -> Dict[str, int]:
+def seed_navigation_graph(conn: Any) -> Dict[str, int]:
     """
     Populate `navigation_nodes`, `staircases`, and `navigation_edges` cleanly.
     Clears prior graph rows and rebuilds deterministically while preserving all
     buildings, floors, and room records.
     """
-    conn.execute("PRAGMA foreign_keys = ON;")
-
-    room_cols = {r[1] for r in conn.execute("PRAGMA table_info(rooms)").fetchall()}
-    if "is_restricted" not in room_cols:
-        conn.execute("ALTER TABLE rooms ADD COLUMN is_restricted INTEGER NOT NULL DEFAULT 0;")
-
-    node_cols = {r[1] for r in conn.execute("PRAGMA table_info(navigation_nodes)").fetchall()}
-    if "is_restricted" not in node_cols:
-        conn.execute("ALTER TABLE navigation_nodes ADD COLUMN is_restricted INTEGER NOT NULL DEFAULT 0;")
-
-    edge_cols = {r[1] for r in conn.execute("PRAGMA table_info(navigation_edges)").fetchall()}
-    if "connection_verified" not in edge_cols:
-        conn.execute("ALTER TABLE navigation_edges ADD COLUMN connection_verified INTEGER NOT NULL DEFAULT 1;")
+    if not is_postgres_connection(conn):
+        conn.execute("PRAGMA foreign_keys = ON;")
+        room_cols = {r[1] for r in conn.execute("PRAGMA table_info(rooms)").fetchall()}
+        if "is_restricted" not in room_cols:
+            conn.execute("ALTER TABLE rooms ADD COLUMN is_restricted INTEGER NOT NULL DEFAULT 0;")
+        node_cols = {r[1] for r in conn.execute("PRAGMA table_info(navigation_nodes)").fetchall()}
+        if "is_restricted" not in node_cols:
+            conn.execute("ALTER TABLE navigation_nodes ADD COLUMN is_restricted INTEGER NOT NULL DEFAULT 0;")
+        edge_cols = {r[1] for r in conn.execute("PRAGMA table_info(navigation_edges)").fetchall()}
+        if "connection_verified" not in edge_cols:
+            conn.execute("ALTER TABLE navigation_edges ADD COLUMN connection_verified INTEGER NOT NULL DEFAULT 1;")
 
     conn.execute(
-        """INSERT OR IGNORE INTO navigation_settings (setting_key, setting_value, description)
-           VALUES ('max_route_search_limit', '15', 'Configurable maximum number of loopless routes searched by Yen''s algorithm.');"""
+        """INSERT INTO navigation_settings (setting_key, setting_value, description)
+           VALUES ('max_route_search_limit', '15', 'Configurable maximum number of loopless routes searched by Yen''s algorithm.')
+           ON CONFLICT (setting_key) DO NOTHING;"""
     )
 
     scale_row = conn.execute(
@@ -517,13 +517,14 @@ def seed_navigation_graph(conn: sqlite3.Connection) -> Dict[str, int]:
             is_restricted: int = 0,
             label: Optional[str] = None,
         ) -> int:
-            cur = conn.execute(
+            nid, _ = execute_db(
                 """INSERT INTO navigation_nodes
                    (floor_id, node_type, x_coord, y_coord, room_id, facility_id, staircase_id, door_angle, is_restricted, label)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);""",
                 (floors[lvl], node_type, x, y, room_id, facility_id, staircase_id, door_angle, is_restricted, label),
+                commit=False,
+                db=conn,
             )
-            nid = cur.lastrowid
             node_coords[nid] = (x, y)
             node_floor_lvl[nid] = lvl
             return nid
@@ -553,13 +554,15 @@ def seed_navigation_graph(conn: sqlite3.Connection) -> Dict[str, int]:
             else:
                 d = _dist(node_coords[u], node_coords[v], scale)
                 ver = 0 if is_verified is None else is_verified
-            cur = conn.execute(
+            eid, _ = execute_db(
                 """INSERT INTO navigation_edges
                    (start_node_id, end_node_id, distance_metres, edge_type, is_blocked, is_verified, connection_verified)
                    VALUES (?, ?, ?, ?, 0, ?, ?);""",
                 (u, v, d, edge_type, ver, connection_verified),
+                commit=False,
+                db=conn,
             )
-            return cur.lastrowid
+            return eid
 
         for lvl, spine in CORRIDOR_SPINES.items():
             for key, (x, y, ntype) in spine["nodes"].items():
@@ -755,13 +758,14 @@ def seed_navigation_graph(conn: sqlite3.Connection) -> Dict[str, int]:
         stair_landing_map: Dict[Tuple[str, int], Tuple[int, int]] = {}
         for (code, lvl, ex, ey, lx, ly, slabel, conn_floors, s_ver, attach_key) in STAIRCASE_DEFS:
             fid = floors[lvl]
-            cur = conn.execute(
+            sid, _ = execute_db(
                 """INSERT INTO staircases
                    (stair_code, floor_id, x_coord, y_coord, label, connects_to_floors, is_verified)
                    VALUES (?, ?, ?, ?, ?, ?, ?);""",
                 (code, fid, lx, ly, slabel, conn_floors, s_ver),
+                commit=False,
+                db=conn,
             )
-            sid = cur.lastrowid
             e_nid = insert_node(lvl, "stair_entry", ex, ey, staircase_id=sid, label=f"{code} Entry")
             l_nid = insert_node(lvl, "stair_landing", lx, ly, staircase_id=sid, label=f"{code} Landing ({slabel})")
             conn.execute(

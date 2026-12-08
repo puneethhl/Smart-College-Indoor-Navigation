@@ -22,7 +22,6 @@ import hashlib
 import json
 import logging
 import math
-import sqlite3
 import time
 from typing import Any, Dict, List, Optional, Set
 
@@ -40,7 +39,7 @@ from flask import (
 from werkzeug.security import check_password_hash
 
 from config import BaseConfig
-from database.db import execute_db, get_db, query_db, transaction
+from database.db import DatabaseIntegrityError, execute_db, get_db, query_db, transaction
 from database.init_db import ensure_default_admin
 from navigation.graph import load_navigation_graph
 from services.auth import (
@@ -402,7 +401,11 @@ def admin_rooms():
             args.append(floor_id)
         if q:
             pat = f"%{q}%"
-            sql += " AND (r.room_number LIKE ? OR r.room_name LIKE ? OR r.department LIKE ?)"
+            sql += (
+                " AND (LOWER(r.room_number) LIKE LOWER(?)"
+                " OR LOWER(r.room_name) LIKE LOWER(?)"
+                " OR LOWER(COALESCE(r.department, '')) LIKE LOWER(?))"
+            )
             args.extend([pat, pat, pat])
         sql += " ORDER BY f.floor_number ASC, r.room_number ASC;"
         rows = [dict(r) for r in query_db(sql, args)]
@@ -501,7 +504,7 @@ def admin_rooms():
                         commit=False,
                         db=conn,
                     )
-    except sqlite3.IntegrityError as exc:
+    except DatabaseIntegrityError as exc:
         return jsonify({"error": f"Database constraint conflict while creating room: {exc}"}), 409
 
     created = query_db("SELECT * FROM rooms WHERE id = ?;", (room_id,), one=True)
@@ -585,7 +588,7 @@ def admin_room_detail(room_id: int):
                 commit=False,
                 db=conn,
             )
-    except sqlite3.IntegrityError as exc:
+    except DatabaseIntegrityError as exc:
         return jsonify({"error": f"Constraint conflict while updating room: {exc}"}), 409
 
     updated = query_db("SELECT * FROM rooms WHERE id = ?;", (room_id,), one=True)
@@ -645,7 +648,7 @@ def admin_floors():
             "INSERT INTO floors (building_id, floor_number, floor_name, map_path) VALUES (?, ?, ?, ?);",
             (building_id, floor_number, floor_name, map_path),
         )
-    except sqlite3.IntegrityError:
+    except DatabaseIntegrityError:
         return jsonify({"error": "A floor with this floor_number or floor_name already exists in the building."}), 409
 
     created = query_db("SELECT * FROM floors WHERE id = ?;", (fid,), one=True)
@@ -684,7 +687,7 @@ def admin_floor_detail(floor_id: int):
             "UPDATE floors SET floor_number = ?, floor_name = ?, map_path = ? WHERE id = ?;",
             (floor_number, floor_name, map_path, floor_id),
         )
-    except sqlite3.IntegrityError:
+    except DatabaseIntegrityError:
         return jsonify({"error": "Duplicate floor_number or floor_name on this building."}), 409
 
     updated = query_db("SELECT * FROM floors WHERE id = ?;", (floor_id,), one=True)
@@ -739,7 +742,7 @@ def admin_nodes():
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);""",
             (floor_id, node_type, x_coord, y_coord, room_id, facility_id, staircase_id, is_restricted, label),
         )
-    except sqlite3.IntegrityError as exc:
+    except DatabaseIntegrityError as exc:
         return jsonify({"error": f"Invalid foreign key or constraint on navigation node: {exc}"}), 400
 
     created = query_db("SELECT * FROM navigation_nodes WHERE id = ?;", (nid,), one=True)
@@ -1034,7 +1037,7 @@ def admin_staircases():
                 commit=False,
                 db=conn,
             )
-    except sqlite3.IntegrityError as exc:
+    except DatabaseIntegrityError as exc:
         return jsonify({"error": f"Database constraint error creating staircase: {exc}"}), 409
 
     created = query_db("SELECT * FROM staircases WHERE id = ?;", (sid,), one=True)
@@ -1246,7 +1249,7 @@ def admin_facilities():
                         commit=False,
                         db=conn,
                     )
-    except sqlite3.IntegrityError as exc:
+    except DatabaseIntegrityError as exc:
         return jsonify({"error": f"Constraint error creating facility: {exc}"}), 409
 
     created = query_db("SELECT * FROM facilities WHERE id = ?;", (fac_id,), one=True)
