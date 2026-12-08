@@ -1,0 +1,60 @@
+# =============================================================================
+# .gitignore — Smart College Indoor Navigation System
+# =============================================================================
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python bytecode & test/coverage caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment variables, secrets & keys (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*secret*
+credentials*
+
+# Live SQLite databases & WAL/SHM/journal files (never commit live DB)
+database/*.db
+database/*.sqlite*
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.db-journal
+
+# Backups, logs & temporary files
+_BACKUP*/
+*backup*/
+backups/
+*.bak
+*.tmp
+*.temp
+*.swp
+*.log
+logs/
+tmp/
+temp/
+
+# Local academic & internal reference materials (keep docs/screenshots/ tracked)
+PHASE_2_PRESENTATION/
+PROJECT_DOCUMENTATION/
+docs/reference/
+
+# OS & editor metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

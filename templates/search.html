@@ -1,0 +1,429 @@
+{% extends "base.html" %}
+
+{% block title %}Room Search — Smart College Indoor Navigation System{% endblock %}
+{% block body_class %}search-page{% endblock %}
+
+{% block site_header %}
+<header class="site-header">
+  <div class="navbar">
+    <a class="nav-brand" href="{{ url_for('home') }}" aria-label="Smart College Indoor Navigation System">
+      <span class="nav-brand__mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+      </span>
+      <span class="nav-brand__text">Smart College Indoor Navigation</span>
+    </a>
+
+    <a href="{{ url_for('home') }}" class="btn btn--ghost btn--sm" id="btn-back-home" aria-label="Back to Home">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      <span>Back to Home</span>
+    </a>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<section class="search-container panel-animate" aria-label="Room Search">
+  <div class="search-header">
+    <h1 class="search-heading">Indoor Navigation</h1>
+    <p class="search-subtitle">Choose your starting point and destination to view the shortest walking route.</p>
+  </div>
+
+  <div class="search-panel" role="region" aria-label="Route Planner">
+    <form id="page2-search-form" class="search-panel__form" novalidate>
+
+      <!-- Starting Point -->
+      <div class="search-field-group">
+        <label for="search-from-input" class="search-field-label">Starting point</label>
+        <div class="search-input-box">
+          <span class="loc-dot loc-dot--start" aria-hidden="true"></span>
+          <input
+            type="text"
+            id="search-from-input"
+            class="search-input"
+            placeholder="Search for starting point..."
+            autocomplete="off"
+            aria-autocomplete="list"
+            aria-controls="search-from-dropdown"
+            aria-expanded="false"
+          />
+          <button type="button" id="btn-clear-from" class="search-clear-btn" aria-label="Clear starting point" style="display: none;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+        <div id="search-from-dropdown" class="search-dropdown" role="listbox" aria-label="Starting point suggestions" style="display: none;"></div>
+      </div>
+
+      <!-- Swap Divider -->
+      <div class="search-swap-row">
+        <span class="search-swap-line" aria-hidden="true"></span>
+        <button type="button" id="btn-page2-swap" class="search-swap-btn" title="Swap starting point and destination" aria-label="Swap starting point and destination">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m7 15 5 5 5-5"/>
+            <path d="m7 9 5-5 5 5"/>
+          </svg>
+          <span>Swap</span>
+        </button>
+        <span class="search-swap-line" aria-hidden="true"></span>
+      </div>
+
+      <!-- Destination -->
+      <div class="search-field-group">
+        <label for="search-to-input" class="search-field-label">Destination</label>
+        <div class="search-input-box">
+          <span class="loc-dot loc-dot--end" aria-hidden="true"></span>
+          <input
+            type="text"
+            id="search-to-input"
+            class="search-input"
+            placeholder="Search for destination..."
+            autocomplete="off"
+            aria-autocomplete="list"
+            aria-controls="search-to-dropdown"
+            aria-expanded="false"
+          />
+          <button type="button" id="btn-clear-to" class="search-clear-btn" aria-label="Clear destination" style="display: none;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+        <div id="search-to-dropdown" class="search-dropdown" role="listbox" aria-label="Destination suggestions" style="display: none;"></div>
+      </div>
+
+      <!-- Validation / Route Error Alert -->
+      <div
+        id="page2-error-box"
+        class="search-alert search-alert--error"
+        role="alert"
+        aria-live="assertive"
+        {% if not error_message %}style="display: none;"{% endif %}
+      >{{ error_message }}</div>
+
+      <!-- Start Navigation Button -->
+      <button type="submit" id="btn-start-navigation" class="btn btn--primary btn--lg btn--block search-submit-btn" disabled>
+        <span id="start-nav-icon" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+          </svg>
+        </span>
+        <span id="start-nav-label">Start Navigation</span>
+      </button>
+
+    </form>
+  </div>
+
+  <p class="search-hint">Search by room number, lab name, office, or facility across all six floors.</p>
+</section>
+{% endblock %}
+
+{% block site_footer %}
+<footer class="site-footer" role="contentinfo">
+  <div class="footer__inner">
+    <p class="footer__copy">Smart College Indoor Navigation System</p>
+  </div>
+</footer>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  try { sessionStorage.removeItem('scin_active_route'); } catch (_) {}
+
+  const form         = document.getElementById('page2-search-form');
+  const fromInput    = document.getElementById('search-from-input');
+  const toInput      = document.getElementById('search-to-input');
+  const fromDropdown = document.getElementById('search-from-dropdown');
+  const toDropdown   = document.getElementById('search-to-dropdown');
+  const btnClearFrom = document.getElementById('btn-clear-from');
+  const btnClearTo   = document.getElementById('btn-clear-to');
+  const btnSwap      = document.getElementById('btn-page2-swap');
+  const btnSubmit    = document.getElementById('btn-start-navigation');
+  const submitIcon   = document.getElementById('start-nav-icon');
+  const submitLabel  = document.getElementById('start-nav-label');
+  const errorBox     = document.getElementById('page2-error-box');
+
+  const NAV_ICON_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>';
+  const SPINNER_HTML = '<span class="btn-spinner" aria-hidden="true"></span>';
+
+  let selectedFrom = null;
+  let selectedTo   = null;
+  let isSubmitting = false;
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str).replace(/[&<>"']/g, s => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[s]);
+  }
+
+  function showError(msg) {
+    if (!errorBox) return;
+    errorBox.textContent = msg;
+    errorBox.style.display = 'block';
+  }
+
+  function clearError() {
+    if (!errorBox) return;
+    errorBox.textContent = '';
+    errorBox.style.display = 'none';
+  }
+
+  function updateSubmitState() {
+    const ready = Boolean(selectedFrom && selectedTo) && !isSubmitting;
+    btnSubmit.disabled = !ready;
+    btnClearFrom.style.display = fromInput.value.trim() ? 'inline-flex' : 'none';
+    btnClearTo.style.display = toInput.value.trim() ? 'inline-flex' : 'none';
+  }
+
+  function setLoading(loading) {
+    isSubmitting = loading;
+    submitIcon.innerHTML = loading ? SPINNER_HTML : NAV_ICON_SVG;
+    submitLabel.textContent = loading ? 'Calculating Route...' : 'Start Navigation';
+    updateSubmitState();
+  }
+
+  function formatSelectionLabel(item) {
+    if (item.type === 'facility') {
+      return `${item.facility_name} — ${item.category || 'Facility'}`;
+    }
+    return `${item.room_number} — ${item.room_name}`;
+  }
+
+  function bindAutocomplete(inputEl, dropdownEl, role) {
+    let debounceTimer = null;
+    let activeIdx = -1;
+    let lastResults = [];
+
+    function closeDropdown() {
+      dropdownEl.style.display = 'none';
+      inputEl.setAttribute('aria-expanded', 'false');
+      activeIdx = -1;
+    }
+
+    function selectItem(item) {
+      const normalized = {
+        type: item.type === 'facility' ? 'facility' : 'room',
+        id: Number(item.id),
+        floor_id: Number(item.floor_id),
+        floor_name: item.floor_name || '',
+        room_number: item.room_number || '',
+        room_name: item.room_name || '',
+        facility_name: item.facility_name || '',
+        category: item.category || '',
+        is_restricted: Boolean(item.is_restricted),
+        label: formatSelectionLabel(item),
+      };
+
+      inputEl.value = normalized.label;
+      if (role === 'from') selectedFrom = normalized;
+      else selectedTo = normalized;
+
+      closeDropdown();
+      clearError();
+      updateSubmitState();
+    }
+
+    function renderItems(results) {
+      lastResults = results;
+      activeIdx = -1;
+      dropdownEl.innerHTML = '';
+
+      if (!results.length) {
+        const empty = document.createElement('div');
+        empty.className = 'search-dropdown__empty';
+        empty.textContent = 'No matching rooms or facilities found.';
+        dropdownEl.appendChild(empty);
+        dropdownEl.style.display = 'block';
+        inputEl.setAttribute('aria-expanded', 'true');
+        return;
+      }
+
+      results.forEach((item, idx) => {
+        const opt = document.createElement('button');
+        opt.type = 'button';
+        opt.className = 'search-dropdown__item';
+        opt.setAttribute('role', 'option');
+        opt.dataset.idx = String(idx);
+
+        const primary = item.type === 'facility'
+          ? `<span class="search-dropdown__name">${escapeHtml(item.facility_name)}</span>`
+          : `<span class="search-dropdown__num">${escapeHtml(item.room_number)}</span><span class="search-dropdown__name">${escapeHtml(item.room_name)}</span>`;
+
+        const restrictedTag = item.is_restricted
+          ? '<span class="search-dropdown__tag--restricted">Restricted</span>'
+          : '';
+
+        const metaText = item.floor_name || '';
+
+        opt.innerHTML = `
+          <div class="search-dropdown__main">${primary}${restrictedTag}</div>
+          <div class="search-dropdown__meta">${escapeHtml(metaText)}</div>
+        `;
+
+        opt.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          selectItem(item);
+        });
+        dropdownEl.appendChild(opt);
+      });
+
+      dropdownEl.style.display = 'block';
+      inputEl.setAttribute('aria-expanded', 'true');
+    }
+
+    function highlightOption(newIdx) {
+      const opts = dropdownEl.querySelectorAll('.search-dropdown__item');
+      if (!opts.length) return;
+      activeIdx = (newIdx + opts.length) % opts.length;
+      opts.forEach((o, i) => o.classList.toggle('is-active', i === activeIdx));
+      opts[activeIdx].scrollIntoView({ block: 'nearest' });
+    }
+
+    inputEl.addEventListener('input', () => {
+      if (role === 'from') selectedFrom = null;
+      else selectedTo = null;
+      clearError();
+      updateSubmitState();
+
+      clearTimeout(debounceTimer);
+      const q = inputEl.value.trim();
+      if (!q) {
+        closeDropdown();
+        return;
+      }
+
+      debounceTimer = setTimeout(async () => {
+        try {
+          const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+          if (!res.ok) return;
+          const data = await res.json();
+          if (inputEl.value.trim() !== q) return;
+          renderItems(data.results || []);
+        } catch (err) {
+          console.warn('Search suggestions error:', err);
+        }
+      }, 150);
+    });
+
+    inputEl.addEventListener('keydown', (e) => {
+      if (dropdownEl.style.display === 'none') return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        highlightOption(activeIdx + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        highlightOption(activeIdx - 1);
+      } else if (e.key === 'Enter' && activeIdx >= 0 && lastResults[activeIdx]) {
+        e.preventDefault();
+        selectItem(lastResults[activeIdx]);
+      } else if (e.key === 'Escape') {
+        closeDropdown();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!inputEl.contains(e.target) && !dropdownEl.contains(e.target)) {
+        closeDropdown();
+      }
+    });
+  }
+
+  bindAutocomplete(fromInput, fromDropdown, 'from');
+  bindAutocomplete(toInput, toDropdown, 'to');
+
+  btnClearFrom.addEventListener('click', () => {
+    fromInput.value = '';
+    selectedFrom = null;
+    fromDropdown.style.display = 'none';
+    clearError();
+    updateSubmitState();
+    fromInput.focus();
+  });
+
+  btnClearTo.addEventListener('click', () => {
+    toInput.value = '';
+    selectedTo = null;
+    toDropdown.style.display = 'none';
+    clearError();
+    updateSubmitState();
+    toInput.focus();
+  });
+
+  btnSwap.addEventListener('click', () => {
+    const tmpVal = fromInput.value;
+    const tmpSel = selectedFrom;
+    fromInput.value = toInput.value;
+    selectedFrom = selectedTo;
+    toInput.value = tmpVal;
+    selectedTo = tmpSel;
+    clearError();
+    updateSubmitState();
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    clearError();
+
+    if (!selectedFrom || !selectedTo) {
+      showError('Please select both a starting point and a destination from the list.');
+      return;
+    }
+
+    if (selectedFrom.type === selectedTo.type && selectedFrom.id === selectedTo.id) {
+      showError('Starting point and destination cannot be the same location.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const reqBody = { max_routes: 1 };
+      if (selectedFrom.type === 'facility') reqBody.from_facility_id = selectedFrom.id;
+      else reqBody.from_room_id = selectedFrom.id;
+
+      if (selectedTo.type === 'facility') reqBody.to_facility_id = selectedTo.id;
+      else reqBody.to_room_id = selectedTo.id;
+
+      const res = await fetch('/api/navigate/route', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reqBody),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        try { sessionStorage.removeItem('scin_active_route'); } catch (_) {}
+        const msg = data.user_message || data.error || 'No valid walking route could be found between the selected locations.';
+        showError(msg);
+        setLoading(false);
+        return;
+      }
+
+      const cacheEntry = {
+        from_type: selectedFrom.type,
+        from_id: selectedFrom.id,
+        to_type: selectedTo.type,
+        to_id: selectedTo.id,
+        payload: data,
+        created_at: Date.now(),
+      };
+      try {
+        sessionStorage.setItem('scin_active_route', JSON.stringify(cacheEntry));
+      } catch (_) {}
+
+      const params = new URLSearchParams();
+      if (selectedFrom.type === 'facility') params.set('from_facility_id', String(selectedFrom.id));
+      else params.set('from_room_id', String(selectedFrom.id));
+
+      if (selectedTo.type === 'facility') params.set('to_facility_id', String(selectedTo.id));
+      else params.set('to_room_id', String(selectedTo.id));
+
+      window.location.href = `/navigate?${params.toString()}`;
+    } catch (err) {
+      console.error('Navigation request failed:', err);
+      showError('Unable to calculate the route right now. Please try again.');
+      setLoading(false);
+    }
+  });
+
+  updateSubmitState();
+});
+</script>
+{% endblock %}

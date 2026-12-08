@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 800" width="1180" height="800" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#e6f0ff" xmlns:c2pa="http://c2pa.org/manifest">
+<rect width="1180" height="800" fill="#0b1220"/>
+<defs><marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#8aa4c8"/></marker></defs>
+<text x="30" y="45" font-size="22" fill="#8aa4c8">3rd floor</text>
+<polygon points="208.0,110.0 887.9,110.0 960.0,182.9 960.0,659.5 912.0,710.0 208.0,710.0 160.0,659.5 160.0,166.1" fill="#14284a" stroke="#4da3ff" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="220.1,216.5 895.1,216.5 895.1,625.9 220.1,625.9" fill="#0b1220" stroke="#3b6ea8" stroke-width="1.5" stroke-dasharray="7 5"/>
+<g transform="translate(280.1,216.5)"><rect x="-18.0" y="-25.0" width="36" height="50" fill="#0f1b30" stroke="#4da3ff"/>
+<line x1="-18.0" y1="-16.7" x2="18.0" y2="-16.7" stroke="#4da3ff"/>
+<line x1="-18.0" y1="-8.3" x2="18.0" y2="-8.3" stroke="#4da3ff"/>
+<line x1="-18.0" y1="0.0" x2="18.0" y2="0.0" stroke="#4da3ff"/>
+<line x1="-18.0" y1="8.3" x2="18.0" y2="8.3" stroke="#4da3ff"/>
+<line x1="-18.0" y1="16.7" x2="18.0" y2="16.7" stroke="#4da3ff"/>
+</g>
+<g transform="translate(832.7,216.5)"><rect x="-18.0" y="-25.0" width="36" height="50" fill="#0f1b30" stroke="#4da3ff"/>
+<line x1="-18.0" y1="-16.7" x2="18.0" y2="-16.7" stroke="#4da3ff"/>
+<line x1="-18.0" y1="-8.3" x2="18.0" y2="-8.3" stroke="#4da3ff"/>
+<line x1="-18.0" y1="0.0" x2="18.0" y2="0.0" stroke="#4da3ff"/>
+<line x1="-18.0" y1="8.3" x2="18.0" y2="8.3" stroke="#4da3ff"/>
+<line x1="-18.0" y1="16.7" x2="18.0" y2="16.7" stroke="#4da3ff"/>
+</g>
+<g transform="translate(280.1,625.9)"><rect x="-18.0" y="-25.0" width="36" height="50" fill="#0f1b30" stroke="#4da3ff"/>
+<line x1="-18.0" y1="-16.7" x2="18.0" y2="-16.7" stroke="#4da3ff"/>
+<line x1="-18.0" y1="-8.3" x2="18.0" y2="-8.3" stroke="#4da3ff"/>
+<line x1="-18.0" y1="0.0" x2="18.0" y2="0.0" stroke="#4da3ff"/>
+<line x1="-18.0" y1="8.3" x2="18.0" y2="8.3" stroke="#4da3ff"/>
+<line x1="-18.0" y1="16.7" x2="18.0" y2="16.7" stroke="#4da3ff"/>
+</g>
+<g transform="translate(832.7,625.9)"><rect x="-18.0" y="-25.0" width="36" height="50" fill="#0f1b30" stroke="#4da3ff"/>
+<line x1="-18.0" y1="-16.7" x2="18.0" y2="-16.7" stroke="#4da3ff"/>
+<line x1="-18.0" y1="-8.3" x2="18.0" y2="-8.3" stroke="#4da3ff"/>
+<line x1="-18.0" y1="0.0" x2="18.0" y2="0.0" stroke="#4da3ff"/>
+<line x1="-18.0" y1="8.3" x2="18.0" y2="8.3" stroke="#4da3ff"/>
+<line x1="-18.0" y1="16.7" x2="18.0" y2="16.7" stroke="#4da3ff"/>
+</g>
+<text x="280.1" y="260.5" text-anchor="middle"><tspan x="280.1" dy="0">Stairs</tspan></text>
+<text x="832.7" y="260.5" text-anchor="middle"><tspan x="832.7" dy="0">Stairs</tspan><tspan x="832.7" dy="17">from</tspan><tspan x="832.7" dy="17">2nd floor</tspan></text>
+<text x="280.1" y="591.9" text-anchor="middle"><tspan x="280.1" dy="0">Stairs</tspan></text>
+<text x="832.7" y="591.9" text-anchor="middle"><tspan x="832.7" dy="0">Stairs</tspan></text>
+<line x1="196.0" y1="697.4" x2="220.1" y2="625.9" stroke="#5ce1ff" stroke-width="3"/>
+<text transform="translate(221.1,669.6) rotate(-71.4)" text-anchor="middle" font-size="13" letter-spacing="1" fill="#5ce1ff">BLOCK</text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(263.3,110.0) rotate(0.0)"/>
+<text x="263.3" y="92.0" text-anchor="middle"><tspan x="263.3" dy="0">415</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(378.6,110.0) rotate(0.0)"/>
+<text x="378.6" y="92.0" text-anchor="middle"><tspan x="378.6" dy="0">416-A</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(489.1,110.0) rotate(0.0)"/>
+<text x="489.1" y="92.0" text-anchor="middle"><tspan x="489.1" dy="0">416-B</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(594.8,110.0) rotate(0.0)"/>
+<text x="594.8" y="92.0" text-anchor="middle"><tspan x="594.8" dy="0">417</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(698.1,110.0) rotate(0.0)"/>
+<text x="698.1" y="92.0" text-anchor="middle"><tspan x="698.1" dy="0">418</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(808.6,110.0) rotate(0.0)"/>
+<text x="808.6" y="92.0" text-anchor="middle"><tspan x="808.6" dy="0">419</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(179.2,143.6) rotate(-49.4)"/>
+<text x="161.2" y="140.6" text-anchor="end"><tspan x="161.2" dy="0">414</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(913.2,135.2) rotate(45.3)"/>
+<text x="933.2" y="140.2" text-anchor="start"><tspan x="933.2" dy="0">Asthra Lab</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(942.0,164.7) rotate(45.3)"/>
+<text x="962.0" y="169.7" text-anchor="start"><tspan x="962.0" dy="0">Boys washroom</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(960.0,227.8) rotate(90.0)"/>
+<text x="980.0" y="232.8" text-anchor="start"><tspan x="980.0" dy="0">422</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(960.0,295.0) rotate(90.0)"/>
+<text x="980.0" y="300.0" text-anchor="start"><tspan x="980.0" dy="0">423</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(960.0,367.9) rotate(90.0)"/>
+<text x="980.0" y="372.9" text-anchor="start"><tspan x="980.0" dy="0">424</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(960.0,435.2) rotate(90.0)"/>
+<text x="980.0" y="440.2" text-anchor="start"><tspan x="980.0" dy="0">425</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(960.0,505.3) rotate(90.0)"/>
+<text x="980.0" y="510.3" text-anchor="start"><tspan x="980.0" dy="0">426</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(960.0,575.4) rotate(90.0)"/>
+<text x="980.0" y="580.4" text-anchor="start"><tspan x="980.0" dy="0">427</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(960.0,637.1) rotate(90.0)"/>
+<text x="980.0" y="633.1" text-anchor="start"><tspan x="980.0" dy="0">Girls</tspan><tspan x="980.0" dy="18">washroom</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(940.8,679.7) rotate(133.5)"/>
+<text x="960.8" y="675.7" text-anchor="start"><tspan x="960.8" dy="0">Airavath</tspan><tspan x="960.8" dy="18">Lab</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(232.1,710.0) rotate(0.0)"/>
+<text x="232.1" y="738.0" text-anchor="middle"><tspan x="232.1" dy="0">410</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(364.2,710.0) rotate(0.0)"/>
+<text x="364.2" y="738.0" text-anchor="middle"><tspan x="364.2" dy="0">406</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(508.3,710.0) rotate(0.0)"/>
+<text x="508.3" y="738.0" text-anchor="middle"><tspan x="508.3" dy="0">405</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(647.7,710.0) rotate(0.0)"/>
+<text x="647.7" y="738.0" text-anchor="middle"><tspan x="647.7" dy="0">404</tspan><tspan x="647.7" dy="18">(Pichai Lab)</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(770.2,710.0) rotate(0.0)"/>
+<text x="770.2" y="738.0" text-anchor="middle"><tspan x="770.2" dy="0">403</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(875.9,710.0) rotate(0.0)"/>
+<text x="875.9" y="738.0" text-anchor="middle"><tspan x="875.9" dy="0">HOD</tspan><tspan x="875.9" dy="18">room</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(160.0,222.1) rotate(90.0)"/>
+<text x="142.0" y="218.1" text-anchor="end"><tspan x="142.0" dy="0">413-A</tspan><tspan x="142.0" dy="18">(HOD room)</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(160.0,289.4) rotate(90.0)"/>
+<text x="142.0" y="294.4" text-anchor="end"><tspan x="142.0" dy="0">413-B</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(160.0,373.6) rotate(90.0)"/>
+<text x="142.0" y="378.6" text-anchor="end"><tspan x="142.0" dy="0">413-C</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(160.0,463.3) rotate(90.0)"/>
+<text x="142.0" y="468.3" text-anchor="end"><tspan x="142.0" dy="0">413-F</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(160.0,547.4) rotate(90.0)"/>
+<text x="142.0" y="552.4" text-anchor="end"><tspan x="142.0" dy="0">413-E</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(167.2,667.1) rotate(46.5)"/>
+<text x="149.2" y="671.1" text-anchor="end"><tspan x="149.2" dy="0">CIVIL</tspan><tspan x="149.2" dy="18">Lab</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(352.2,216.5) rotate(0.0)"/>
+<text x="352.2" y="244.5" text-anchor="middle"><tspan x="352.2" dy="0">413-G</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(474.7,216.5) rotate(0.0)"/>
+<text x="474.7" y="244.5" text-anchor="middle"><tspan x="474.7" dy="0">413</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(606.8,216.5) rotate(0.0)"/>
+<text x="606.8" y="244.5" text-anchor="middle"><tspan x="606.8" dy="0">CIVIL</tspan><tspan x="606.8" dy="18">COE</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(731.8,216.5) rotate(0.0)"/>
+<text x="731.8" y="244.5" text-anchor="middle"><tspan x="731.8" dy="0">CIVIL</tspan><tspan x="731.8" dy="18">Library</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(460.3,625.9) rotate(0.0)"/>
+<text x="460.3" y="607.9" text-anchor="middle"><tspan x="460.3" dy="0">408</tspan></text>
+<rect x="-16" y="-11" width="32" height="22" rx="2" fill="#1e6fd9" stroke="#8cc4ff" stroke-width="1.5" transform="translate(635.7,625.9) rotate(0.0)"/>
+<text x="635.7" y="607.9" text-anchor="middle"><tspan x="635.7" dy="0">409</tspan></text>
+<g transform="translate(1085,70)" stroke="#8aa4c8" stroke-width="1.5" fill="#8aa4c8">
+<line x1="-28" y1="0" x2="28" y2="0" marker-end="url(#ar)" marker-start="url(#ar)"/><line x1="0" y1="-28" x2="0" y2="28" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<g stroke="none" fill="#e6f0ff" font-size="17"><text x="-48" y="6" text-anchor="middle">E</text><text x="48" y="6" text-anchor="middle">W</text><text x="0" y="-36" text-anchor="middle">S</text><text x="0" y="50" text-anchor="middle">N</text></g></g>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTozZjM5ZTU2Yy02NDJkLTQ2ZDMtYjFkZi1iZWY1NjAwMWVhMmIAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaCoRYd3d9rRT1HUSSTGEK84AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo2NWEyNDNlYy04NDdjLTRhYjMtOWY4MC01Mzg3NGI0NDVkNDJscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo8ZDunEsvTfo4ttZ+9BBVHgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg93SSwSgO54RoVeYCaB+DorTMDMQLh8WNCQzM7XzIgTakZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaCpFD47e8765JFjl9GTN1dUAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYINrL8Mpsv7gQj2eMOi08Dyb/3E0H6V79gPbWZ3pVRQoJZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GTFmZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjNmMzllNTZjLTY0MmQtNDZkMy1iMWRmLWJlZjU2MDAxZWEyYi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmVlM2QzNDYyLWM5YTMtNDYyZC04YjgwLTIwZGUzNGVlZjljZHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCD3dJLBKA7nhGhV5gJoH4OitMwMxAuHxY0JDMztfMiBNqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggsgK1uSpK4VgIxXdiq7KyC2oXVeirCCH2j2LModWQf+WiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggIwIeWkMXppdJQo6b2a6M9J36MvauY9d1Hn2HHWXCD0d0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQOdSl2hEq6wOKEly8N5GuQ7e33WghbVFAyHZnTSJwya3f0+l/vrxU3MXjWU1b1Hl86zzUZvNDJLOsx9WdH+AYXg=</c2pa:manifest></metadata></svg>

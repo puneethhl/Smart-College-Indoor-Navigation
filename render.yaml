@@ -1,0 +1,28 @@
+# render.yaml — Render Blueprint for Smart College Indoor Navigation System
+# Notes:
+# 1. Attaching a persistent disk (/var/data) for SQLite requires a paid Render instance plan (e.g. starter).
+# 2. Initial production runs a single Gunicorn worker (--workers 1) because admin login rate limiting
+#    is currently process-local in memory; implement shared rate-limiting storage before scaling to
+#    multiple workers or multiple instances.
+
+services:
+  - type: web
+    name: smart-college-indoor-navigation
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn "app:create_app()" --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
+    healthCheckPath: /api/health
+    disk:
+      name: campus-sqlite-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: FLASK_ENV
+        value: production
+      - key: COLLEGE_NAV_DATABASE_PATH
+        value: /var/data/campus.db
+      - key: COLLEGE_NAV_SECRET_KEY
+        generateValue: true

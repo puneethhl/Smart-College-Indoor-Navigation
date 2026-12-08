@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Smart College Indoor Navigation System{% endblock %}
+{% block body_class %}home-blue-page{% endblock %}
+
+{% block site_header %}{% endblock %}
+
+{% block content %}
+<section class="home-blue-hero" aria-label="Smart College Indoor Navigation System">
+  <div class="home-blue-hero__inner panel-animate">
+
+    <!-- Custom Project Emblem: Location Pin + College Building + Indoor Compass -->
+    <div class="home-blue-logo" aria-hidden="true">
+      <svg width="44" height="44" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Minimal location pin silhouette -->
+        <path d="M24 4C14.611 4 7 11.42 7 20.57C7 31.4 20.6 41.65 23.16 43.47C23.66 43.83 24.34 43.83 24.84 43.47C27.4 41.65 41 31.4 41 20.57C41 11.42 33.389 4 24 4Z" stroke="#38BDF8" stroke-width="2.2" fill="rgba(56, 189, 248, 0.1)"/>
+        <!-- College building roof pediment -->
+        <path d="M14.5 21.5L24 15.5L33.5 21.5" stroke="#F8FAFC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- College pillars & base -->
+        <line x1="17.5" y1="22.5" x2="17.5" y2="29" stroke="#E0F2FE" stroke-width="1.9" stroke-linecap="round"/>
+        <line x1="24" y1="22.5" x2="24" y2="29" stroke="#E0F2FE" stroke-width="1.9" stroke-linecap="round"/>
+        <line x1="30.5" y1="22.5" x2="30.5" y2="29" stroke="#E0F2FE" stroke-width="1.9" stroke-linecap="round"/>
+        <line x1="15" y1="29.5" x2="33" y2="29.5" stroke="#F8FAFC" stroke-width="2" stroke-linecap="round"/>
+        <!-- Indoor navigation compass diamond accent -->
+        <polygon points="24,9.5 26,12.5 24,14 22,12.5" fill="#38BDF8"/>
+      </svg>
+    </div>
+
+    <!-- Main Centered Project Heading -->
+    <h1 class="home-blue-title">
+      <span class="home-blue-title__line">SMART COLLEGE INDOOR</span>
+      <span class="home-blue-title__line home-blue-title__line--accent">NAVIGATION SYSTEM</span>
+    </h1>
+
+    <!-- Subtitle -->
+    <p class="home-blue-subtitle">
+      Navigate your campus building with ease. Find classrooms, laboratories, offices and facilities without getting lost.
+    </p>
+
+    <!-- Two Clean Feature Cards -->
+    <div class="home-blue-grid">
+
+      <!-- Card 1: Find My Way -->
+      <article class="home-blue-card">
+        <div class="home-blue-card__icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+          </svg>
+        </div>
+
+        <h2 class="home-blue-card__title">Find My Way</h2>
+
+        <p class="home-blue-card__desc">
+          Search any room, laboratory, office or facility to get the shortest indoor walking route with clear step-by-step directions.
+        </p>
+
+        <a href="/search" class="home-blue-btn home-blue-btn--primary" id="btn-find-my-way">
+          <span>Start Navigating</span>
+          <span class="home-blue-btn__arrow" aria-hidden="true">&rarr;</span>
+        </a>
+      </article>
+
+      <!-- Card 2: Project Information -->
+      <article class="home-blue-card">
+        <div class="home-blue-card__icon home-blue-card__icon--info" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18"/>
+            <path d="M5 21V8l7-4 7 4v13"/>
+            <path d="M9 21v-6h6v6"/>
+            <path d="M9 11h.01"/>
+            <path d="M15 11h.01"/>
+          </svg>
+        </div>
+
+        <h2 class="home-blue-card__title">Project Information</h2>
+
+        <p class="home-blue-card__desc">
+          Learn about the six mapped campus floors, interactive 2D SVG blueprints, and shortest-path multi-floor navigation architecture.
+        </p>
+
+        <button type="button" class="home-blue-btn home-blue-btn--secondary" id="btn-explore-project" aria-haspopup="dialog" aria-controls="project-info-modal">
+          <span>Explore Project</span>
+          <span class="home-blue-btn__arrow" aria-hidden="true">&rarr;</span>
+        </button>
+      </article>
+
+    </div>
+
+  </div>
+</section>
+
+<!-- Clean Accessible Project Information Modal -->
+<div id="project-info-modal" class="home-blue-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="project-info-title" hidden>
+  <div class="home-blue-modal">
+    <div class="home-blue-modal__header">
+      <div>
+        <span class="home-blue-modal__eyebrow">System Overview</span>
+        <h2 id="project-info-title" class="home-blue-modal__title">Smart College Indoor Navigation System</h2>
+      </div>
+      <button type="button" id="btn-close-project-info" class="home-blue-modal__close" aria-label="Close project information">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+
+    <p class="home-blue-modal__lead">
+      A Flask, SQLite, and interactive 2D SVG indoor wayfinding platform built directly from the college building floor plans.
+    </p>
+
+    <div class="home-blue-modal__list">
+      <div class="home-blue-modal__item">
+        <h3>Six Mapped Floors</h3>
+        <p>Covers Basement 2, Basement 1, Ground Floor, First Floor, Second Floor, and Third Floor with 123 individually searchable rooms and 14 verified facilities.</p>
+      </div>
+      <div class="home-blue-modal__item">
+        <h3>Preserved 2D Architectural Maps</h3>
+        <p>Uses the original campus SVG floor plans without altering room numbers, wall layouts, or staircase geometry, enhanced with smooth zoom, pan, and route overlays.</p>
+      </div>
+      <div class="home-blue-modal__item">
+        <h3>Shortest-Path Multi-Floor Routing</h3>
+        <p>Powered by Dijkstra's algorithm on a calibrated corridor-and-staircase graph that automatically compares valid staircases and avoids blocked or restricted areas.</p>
+      </div>
+      <div class="home-blue-modal__item">
+        <h3>Guided Floor Transitions</h3>
+        <p>Provides simple step-by-step walking instructions, Previous/Next floor previewing, and staircase landing confirmation across multi-floor routes.</p>
+      </div>
+    </div>
+
+    <div class="home-blue-modal__footer">
+      <button type="button" id="btn-close-project-info-bottom" class="home-blue-btn home-blue-btn--secondary home-blue-btn--sm">
+        Close
+      </button>
+      <a href="/search" class="home-blue-btn home-blue-btn--primary home-blue-btn--sm">
+        <span>Start Navigating</span>
+        <span class="home-blue-btn__arrow" aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block site_footer %}
+<footer class="home-blue-footer" role="contentinfo">
+  <p class="home-blue-footer__text">Smart College Indoor Navigation System</p>
+</footer>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const modal      = document.getElementById('project-info-modal');
+  const openBtn    = document.getElementById('btn-explore-project');
+  const closeTop   = document.getElementById('btn-close-project-info');
+  const closeBot   = document.getElementById('btn-close-project-info-bottom');
+
+  if (!modal || !openBtn) return;
+
+  function openModal() {
+    modal.hidden = false;
+    requestAnimationFrame(() => modal.classList.add('is-open'));
+    document.body.style.overflow = 'hidden';
+    if (closeTop) closeTop.focus();
+  }
+
+  function closeModal() {
+    modal.classList.remove('is-open');
+    document.body.style.overflow = '';
+    setTimeout(() => { modal.hidden = true; }, 160);
+    openBtn.focus();
+  }
+
+  openBtn.addEventListener('click', openModal);
+  if (closeTop) closeTop.addEventListener('click', closeModal);
+  if (closeBot) closeBot.addEventListener('click', closeModal);
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !modal.hidden) {
+      closeModal();
+    }
+  });
+});
+</script>
+{% endblock %}

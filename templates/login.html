@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Sign In — Smart College Indoor Navigation System{% endblock %}
+
+{% block content %}
+<div class="admin-login-wrap">
+  <section class="admin-login-card panel-animate" aria-label="Administrator Authentication">
+    <div class="text-center mb-4">
+      <div class="admin-login-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <span class="badge badge--primary">Administration</span>
+      <h1 style="font-size: 20px; margin-top: 10px;">Administrator Sign In</h1>
+      <p class="text-small mt-1">
+        Sign in to manage rooms, floors, navigation graph, and staircases.
+      </p>
+    </div>
+
+    <form method="POST" action="{{ url_for('admin_bp.login_page', next=request.args.get('next', '')) }}" class="flex flex-col gap-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+
+      <div class="admin-field">
+        <label for="admin-username">Username</label>
+        <input type="text"
+               id="admin-username"
+               name="username"
+               required
+               autocomplete="username"
+               placeholder="Enter admin username" />
+      </div>
+
+      <div class="admin-field">
+        <label for="admin-password">Password</label>
+        <input type="password"
+               id="admin-password"
+               name="password"
+               required
+               autocomplete="current-password"
+               placeholder="Enter password" />
+      </div>
+
+      <button type="submit" class="btn btn--primary btn--block" id="btn-admin-login">
+        Sign In
+      </button>
+
+      <div class="text-center mt-2">
+        <a href="{{ url_for('navigation_bp.navigate_page') }}" class="text-small">
+          &larr; Return to Floor Map
+        </a>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

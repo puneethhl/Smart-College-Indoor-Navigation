@@ -1,0 +1,635 @@
+{% extends "base.html" %}
+
+{% block title %}Navigation — Smart College Indoor Navigation System{% endblock %}
+{% block body_class %}nav-minimal-page{% endblock %}
+
+{% block site_header %}
+<header class="nav-topbar">
+  <div class="nav-topbar__left">
+    <a href="/search" class="nav-topbar__back" id="btn-back-search" aria-label="Change route">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      <span>Search</span>
+    </a>
+    <span class="nav-topbar__divider" aria-hidden="true"></span>
+    <span class="nav-topbar__route" id="nav-route-title">Floor Map</span>
+  </div>
+  <div class="nav-topbar__right">
+    <span class="nav-topbar__floor" id="current-floor-title" aria-live="polite">Loading…</span>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="min-nav-shell">
+
+  <!-- 1. INTERACTIVE FLOOR MAP (Primary Visual Element) -->
+  <section class="min-map-stage" aria-label="Interactive Floor Map">
+    <div class="min-map-viewport" id="map-viewport"></div>
+
+    <!-- Unified Minimal Map Controls -->
+    <div class="min-map-controls" role="toolbar" aria-label="Map Controls">
+      <button type="button" id="btn-zoom-in" class="min-ctrl-btn" title="Zoom In" aria-label="Zoom in">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+      </button>
+      <button type="button" id="btn-zoom-out" class="min-ctrl-btn" title="Zoom Out" aria-label="Zoom out">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" x2="19" y1="12" y2="12"/></svg>
+      </button>
+      <button type="button" id="btn-fit-screen" class="min-ctrl-btn" title="Fit to Screen" aria-label="Fit map to screen">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+      </button>
+      <button type="button" id="btn-zoom-reset" class="min-ctrl-btn" title="Reset View" aria-label="Reset map view">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+    </div>
+
+    <!-- Minimal Room Info Popover (visible only when user clicks a room) -->
+    <aside id="selected-room-card" class="min-room-popover" style="display: none;" aria-label="Room Information">
+      <div class="min-room-popover__top">
+        <span class="min-room-popover__num" id="selected-room-number-pill">—</span>
+        <span class="badge badge--restricted" id="selected-room-restricted-badge" style="display: none;">Restricted</span>
+        <button type="button" id="btn-close-selection" class="min-room-popover__close" aria-label="Close room info">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="min-room-popover__name" id="selected-room-name">—</div>
+      <div class="min-room-popover__meta" id="selected-room-floor">—</div>
+    </aside>
+  </section>
+
+  <!-- 2. CLEAN NAVIGATION RAIL (Floor Controls + Flat Step-by-Step Directions) -->
+  <aside class="nav-panel" aria-label="Route Guidance">
+
+    <!-- Compact Multi-Floor & Staircase Transition Controls -->
+    <div id="floor-transition-banner" class="min-stair-bar" style="display: none;" role="region" aria-label="Floor Navigation and Staircase Transition">
+      <div class="min-stair-bar__info">
+        <div class="min-stair-bar__lead">
+          <span class="min-stair-bar__icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4v-4h4v-4h4V8h4"/></svg>
+          </span>
+          <span id="floor-transition-title" class="min-stair-bar__text">Take stairs to next floor</span>
+        </div>
+        <span id="floor-journey-indicator" class="min-floor-counter" aria-live="polite">Floor 1 of 1</span>
+      </div>
+
+      <div class="min-stair-bar__actions">
+        <div class="min-floor-nav-group" role="group" aria-label="View route floors">
+          <button type="button" id="btn-prev-floor" class="min-btn min-btn--ghost" disabled>
+            &larr; Previous Floor
+          </button>
+          <button type="button" id="btn-next-floor" class="min-btn min-btn--ghost" disabled>
+            Next Floor &rarr;
+          </button>
+        </div>
+        <button type="button" id="btn-confirm-next-floor" class="min-btn min-btn--primary" style="display: none;">
+          Confirm at Landing &rarr;
+        </button>
+      </div>
+    </div>
+
+    <!-- Flat Step-by-Step Walking Directions -->
+    <section id="turn-by-turn-panel" class="min-directions" style="display: none;" aria-label="Step-by-step navigation directions">
+      <h2 class="min-directions__heading">DIRECTIONS</h2>
+      <ol id="turn-by-turn-list" class="min-steps-list"></ol>
+    </section>
+
+    <!-- Empty State when opening /navigate directly without a route -->
+    <div id="no-route-prompt" class="min-empty-bar" style="display: none;">
+      <p class="min-empty-bar__title">No route selected</p>
+      <p>Select a starting room and destination to view step-by-step walking directions.</p>
+      <a href="/search" class="min-empty-bar__link">Choose rooms &rarr;</a>
+    </div>
+
+  </aside>
+
+</div>
+{% endblock %}
+
+{% block site_footer %}{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const floorTitleEl       = document.getElementById('current-floor-title');
+  const routeTitleEl       = document.getElementById('nav-route-title');
+  const transitionBanner   = document.getElementById('floor-transition-banner');
+  const transitionTitle    = document.getElementById('floor-transition-title');
+  const floorCounterEl     = document.getElementById('floor-journey-indicator');
+  const btnPrevFloor       = document.getElementById('btn-prev-floor');
+  const btnNextFloor       = document.getElementById('btn-next-floor');
+  const btnConfirmNext     = document.getElementById('btn-confirm-next-floor');
+
+  const selectedCard       = document.getElementById('selected-room-card');
+  const selNumPill         = document.getElementById('selected-room-number-pill');
+  const selNameEl          = document.getElementById('selected-room-name');
+  const selFloorEl         = document.getElementById('selected-room-floor');
+  const selRestrictedBadge = document.getElementById('selected-room-restricted-badge');
+  const btnCloseSel        = document.getElementById('btn-close-selection');
+
+  const turnPanel          = document.getElementById('turn-by-turn-panel');
+  const turnListEl         = document.getElementById('turn-by-turn-list');
+  const noRoutePrompt      = document.getElementById('no-route-prompt');
+
+  let availableFloors      = [];
+  let currentActiveFloor   = null;
+  let activeRoutePayload   = null;
+  let activeRouteData      = null;
+  let viewedFloorIdx       = 0;
+  let confirmedProgressIdx = 0;
+  let activeStepIndex      = 0;
+
+  const ICONS = {
+    straight: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>',
+    left:     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>',
+    right:    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/></svg>',
+    u_turn:   '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>',
+    stair:    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4v-4h4v-4h4V8h4"/></svg>',
+    arrive:   '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>',
+    start:    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/></svg>',
+  };
+
+  const mapViewport = document.getElementById('map-viewport');
+  const viewer = new CampusMapViewer(mapViewport, {
+    minScale: 0.4,
+    maxScale: 6.0,
+    zoomStep: 1.25,
+    onRoomSelect: (room) => handleRoomSelection(room),
+    onFacilitySelect: (fac) => handleRoomSelection(fac),
+  });
+  window.campusViewer = viewer;
+
+  document.getElementById('btn-zoom-in').addEventListener('click', () => viewer.zoomIn());
+  document.getElementById('btn-zoom-out').addEventListener('click', () => viewer.zoomOut());
+  document.getElementById('btn-fit-screen').addEventListener('click', () => viewer.fitToScreen());
+  let popoverCloseTimer = null;
+
+  function openRoomPopover() {
+    if (popoverCloseTimer) {
+      clearTimeout(popoverCloseTimer);
+      popoverCloseTimer = null;
+    }
+    selectedCard.style.display = 'block';
+    requestAnimationFrame(() => selectedCard.classList.add('is-open'));
+  }
+
+  function closeRoomPopover() {
+    selectedCard.classList.remove('is-open');
+    if (popoverCloseTimer) clearTimeout(popoverCloseTimer);
+    popoverCloseTimer = setTimeout(() => {
+      selectedCard.style.display = 'none';
+    }, 160);
+  }
+
+  document.getElementById('btn-zoom-reset').addEventListener('click', () => {
+    viewer.clearSelection();
+    closeRoomPopover();
+    viewer.resetView();
+  });
+
+  btnCloseSel.addEventListener('click', () => {
+    closeRoomPopover();
+    viewer.clearSelection();
+  });
+
+  function getRouteFloorSequence() {
+    if (!activeRouteData) return [];
+    return activeRouteData.floor_sequence || activeRouteData.floors_involved || [];
+  }
+
+  // View previous floor without altering confirmation progress or recalculating route
+  btnPrevFloor.addEventListener('click', async () => {
+    const seq = getRouteFloorSequence();
+    if (viewedFloorIdx <= 0 || !seq[viewedFloorIdx - 1]) return;
+    viewedFloorIdx -= 1;
+    await loadSelectedFloor(seq[viewedFloorIdx].id);
+    selectFirstStepOnFloor(seq[viewedFloorIdx].id);
+  });
+
+  // View next floor without marking landing confirmed or recalculating route
+  btnNextFloor.addEventListener('click', async () => {
+    const seq = getRouteFloorSequence();
+    if (viewedFloorIdx >= seq.length - 1 || !seq[viewedFloorIdx + 1]) return;
+    viewedFloorIdx += 1;
+    await loadSelectedFloor(seq[viewedFloorIdx].id);
+    selectFirstStepOnFloor(seq[viewedFloorIdx].id);
+  });
+
+  // Confirm staircase landing: advances confirmed progress and opens the next floor
+  btnConfirmNext.addEventListener('click', async () => {
+    const seq = getRouteFloorSequence();
+    if (confirmedProgressIdx >= seq.length - 1) return;
+    confirmedProgressIdx += 1;
+    viewedFloorIdx = confirmedProgressIdx;
+    await loadSelectedFloor(seq[viewedFloorIdx].id);
+    selectFirstStepOnFloor(seq[viewedFloorIdx].id);
+  });
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str).replace(/[&<>"']/g, s => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[s]);
+  }
+
+  function formatEndpointName(ep) {
+    if (!ep) return '';
+    if (ep.facility_name) return ep.facility_name;
+    if (ep.room_number && ep.room_name && ep.room_name !== ep.room_number) {
+      return `Room ${ep.room_number}`;
+    }
+    return ep.room_name || ep.room_number || 'Location';
+  }
+
+  function cleanStepInstruction(step) {
+    const raw = (step.instruction || '').trim();
+    if (step.is_stair_transition) {
+      const dirWord = step.direction || '';
+      if (step.to_floor_name) {
+        if (step.is_continuation) {
+          return `Continue ${dirWord ? dirWord + ' ' : ''}the stairs to ${step.to_floor_name}.`;
+        }
+        return `Take the stairs ${dirWord ? dirWord + ' ' : ''}to ${step.to_floor_name}.`;
+      }
+      return raw.replace(/\s+and confirm at the landing\.?$/i, '.');
+    }
+    return raw;
+  }
+
+  function getStepIcon(step) {
+    if (step.is_stair_transition) return ICONS.stair;
+    const act = step.action || '';
+    if (act === 'start') return ICONS.start;
+    if (act === 'arrive' || act === 'start_and_arrive') return ICONS.arrive;
+    if (act.includes('right')) return ICONS.right;
+    if (act.includes('left')) return ICONS.left;
+    if (act.includes('u_turn')) return ICONS.u_turn;
+    return ICONS.straight;
+  }
+
+  function handleRoomSelection(room) {
+    if (!room) return;
+    const isRestricted = Boolean(room.is_restricted);
+    selRestrictedBadge.style.display = isRestricted ? 'inline-flex' : 'none';
+    selNumPill.textContent = room.room_number ? `Room ${room.room_number}` : 'Facility';
+    selNameEl.textContent = room.room_name || room.facility_name || 'Location';
+    const fl = availableFloors.find(f => Number(f.id) === Number(room.floor_id));
+    selFloorEl.textContent = room.floor_name || (fl ? fl.floor_name : '') || (currentActiveFloor ? currentActiveFloor.floor_name : '');
+    openRoomPopover();
+  }
+
+  function setActiveStep(idx) {
+    const rows = turnListEl.querySelectorAll('.min-step-item');
+    if (!rows.length) return;
+    activeStepIndex = Math.max(0, Math.min(idx, rows.length - 1));
+    rows.forEach((row, i) => {
+      row.classList.toggle('min-step-item--current', i === activeStepIndex);
+      row.classList.toggle('min-step-item--next', i === activeStepIndex + 1);
+      row.setAttribute('aria-current', i === activeStepIndex ? 'step' : 'false');
+    });
+  }
+
+  function selectFirstStepOnFloor(floorId) {
+    if (!activeRouteData || !Array.isArray(activeRouteData.directions)) return;
+    const idx = activeRouteData.directions.findIndex(s => Number(s.floor_id) === Number(floorId));
+    if (idx >= 0) {
+      setActiveStep(idx);
+      const step = activeRouteData.directions[idx];
+      if (step && step.x_coord != null && step.y_coord != null) {
+        viewer.highlightRoutePoint(step.x_coord, step.y_coord);
+      }
+    }
+  }
+
+  function highlightFloorGroup(floorId) {
+    turnListEl.querySelectorAll('.min-floor-group-header').forEach(hdr => {
+      hdr.classList.toggle('min-floor-group-header--active', Number(hdr.dataset.floorId) === Number(floorId));
+    });
+  }
+
+  function renderDirections(routeData) {
+    const steps = Array.isArray(routeData.directions) ? routeData.directions : [];
+    turnListEl.innerHTML = '';
+
+    if (!steps.length) {
+      turnPanel.style.display = 'none';
+      return;
+    }
+
+    const seq = getRouteFloorSequence();
+    const isMultiFloor = seq.length > 1;
+    let lastFloorId = null;
+
+    steps.forEach((step, idx) => {
+      if (isMultiFloor && Number(step.floor_id) !== Number(lastFloorId)) {
+        const grp = document.createElement('li');
+        grp.className = 'min-floor-group-header';
+        grp.style.setProperty('--step-delay', `${Math.min(idx * 22, 220)}ms`);
+        grp.dataset.floorId = String(step.floor_id);
+        grp.setAttribute('role', 'presentation');
+        const floorPos = seq.findIndex(f => Number(f.id) === Number(step.floor_id));
+        const posLabel = floorPos >= 0 ? `${floorPos + 1} / ${seq.length}` : '';
+        grp.innerHTML = `<span class="min-floor-group-header__name">${escapeHtml(step.floor_name || '')}</span><span class="min-floor-group-header__meta">${escapeHtml(posLabel)}</span>`;
+        turnListEl.appendChild(grp);
+        lastFloorId = step.floor_id;
+      }
+
+      const li = document.createElement('li');
+      const isArrive = step.action === 'arrive' || step.action === 'start_and_arrive';
+      const isStair  = Boolean(step.is_stair_transition);
+      li.className = 'min-step-item'
+        + (isArrive ? ' min-step-item--arrive' : '')
+        + (isStair ? ' min-step-item--stair' : '');
+      li.style.setProperty('--step-delay', `${Math.min(idx * 22, 220)}ms`);
+      li.dataset.floorId = String(step.floor_id);
+      li.dataset.stepIndex = String(idx);
+      li.tabIndex = 0;
+
+      const text = cleanStepInstruction(step);
+
+      li.innerHTML = `
+        <span class="min-step-num">${step.step_number}</span>
+        <span class="min-step-icon" aria-hidden="true">${getStepIcon(step)}</span>
+        <span class="min-step-text">${escapeHtml(text)}</span>
+      `;
+
+      const activate = async () => {
+        if (currentActiveFloor && Number(currentActiveFloor.id) !== Number(step.floor_id)) {
+          await loadSelectedFloor(Number(step.floor_id));
+        }
+        setActiveStep(idx);
+        if (step.x_coord != null && step.y_coord != null) {
+          viewer.highlightRoutePoint(step.x_coord, step.y_coord);
+        }
+      };
+
+      li.addEventListener('click', activate);
+      li.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activate();
+        }
+      });
+
+      turnListEl.appendChild(li);
+    });
+
+    turnPanel.style.display = 'block';
+    noRoutePrompt.style.display = 'none';
+    setActiveStep(0);
+    if (currentActiveFloor) highlightFloorGroup(currentActiveFloor.id);
+  }
+
+  function updateTransitionBannerForFloor(floorId) {
+    const seq = getRouteFloorSequence();
+    const transitions = (activeRouteData && Array.isArray(activeRouteData.floor_transitions))
+      ? activeRouteData.floor_transitions
+      : [];
+
+    if (!activeRouteData || seq.length <= 1 || transitions.length === 0) {
+      transitionBanner.style.display = 'none';
+      btnPrevFloor.disabled = true;
+      btnNextFloor.disabled = true;
+      btnConfirmNext.style.display = 'none';
+      return;
+    }
+
+    if (!seq[viewedFloorIdx] || Number(seq[viewedFloorIdx].id) !== Number(floorId)) {
+      const foundIdx = seq.findIndex(f => Number(f.id) === Number(floorId));
+      if (foundIdx >= 0) viewedFloorIdx = foundIdx;
+    }
+
+    window.navFloorState = {
+      viewedFloorIdx,
+      confirmedProgressIdx,
+      totalFloors: seq.length,
+    };
+
+    const curFloorObj = seq[viewedFloorIdx];
+    floorCounterEl.textContent = `Floor ${viewedFloorIdx + 1} of ${seq.length}`;
+    floorCounterEl.title = `${curFloorObj ? curFloorObj.floor_name : ''} (Floor ${viewedFloorIdx + 1} of ${seq.length})`;
+
+    btnPrevFloor.disabled = viewedFloorIdx <= 0;
+    btnNextFloor.disabled = viewedFloorIdx >= seq.length - 1;
+
+    const nextUnconfirmedTransition = transitions[confirmedProgressIdx];
+    if (confirmedProgressIdx >= transitions.length) {
+      if (viewedFloorIdx < seq.length - 1) {
+        transitionTitle.textContent = `Viewing ${curFloorObj.floor_name}`;
+      } else {
+        transitionTitle.textContent = `Arrived on ${curFloorObj.floor_name}`;
+      }
+      btnConfirmNext.style.display = 'none';
+    } else if (viewedFloorIdx === confirmedProgressIdx && nextUnconfirmedTransition) {
+      transitionTitle.textContent = `Take stairs to ${nextUnconfirmedTransition.to_floor_name}`;
+      btnConfirmNext.style.display = 'inline-flex';
+      btnConfirmNext.textContent = `Confirm at ${nextUnconfirmedTransition.to_floor_short} Landing →`;
+    } else if (nextUnconfirmedTransition) {
+      const progFloor = seq[confirmedProgressIdx];
+      transitionTitle.textContent = `Viewing ${curFloorObj.floor_name} (at ${progFloor ? progFloor.floor_name : ''})`;
+      btnConfirmNext.style.display = 'inline-flex';
+      btnConfirmNext.textContent = `Confirm at ${nextUnconfirmedTransition.to_floor_short} Landing →`;
+    } else {
+      transitionTitle.textContent = curFloorObj ? curFloorObj.floor_name : 'Multi-floor route';
+      btnConfirmNext.style.display = 'none';
+    }
+
+    transitionBanner.style.display = 'flex';
+  }
+
+  async function applyBackendRoutePayload(data) {
+    activeRoutePayload = data;
+    window.activeRoutePayload = data;
+    const shortestRoute = (Array.isArray(data.routes) && data.routes.length > 0) ? data.routes[0] : data;
+    activeRouteData = shortestRoute;
+    viewedFloorIdx = 0;
+    confirmedProgressIdx = 0;
+
+    if (routeTitleEl && data.from_room && data.to_room) {
+      const fromLbl = escapeHtml(formatEndpointName(data.from_room));
+      const toLbl   = escapeHtml(formatEndpointName(data.to_room));
+      routeTitleEl.innerHTML = `<strong>${fromLbl}</strong> &rarr; <strong>${toLbl}</strong>`;
+    }
+
+    const startFloorId = parseInt(data.from_room.floor_id, 10);
+    if (!currentActiveFloor || Number(currentActiveFloor.id) !== startFloorId) {
+      await loadSelectedFloor(startFloorId);
+    } else {
+      viewer.renderRouteOverlay(activeRouteData, currentActiveFloor.id);
+      updateTransitionBannerForFloor(currentActiveFloor.id);
+    }
+
+    renderDirections(shortestRoute);
+    selectFirstStepOnFloor(startFloorId);
+  }
+
+  async function fetchAndDisplayShortestRoute(fromSpec, toSpec) {
+    const reqBody = { max_routes: 1 };
+    if (fromSpec.type === 'facility') reqBody.from_facility_id = parseInt(fromSpec.id, 10);
+    else reqBody.from_room_id = parseInt(fromSpec.id, 10);
+
+    if (toSpec.type === 'facility') reqBody.to_facility_id = parseInt(toSpec.id, 10);
+    else reqBody.to_room_id = parseInt(toSpec.id, 10);
+
+    const res = await fetch('/api/navigate/route', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(reqBody),
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      activeRoutePayload = null;
+      activeRouteData = null;
+      viewer.clearRouteOverlay();
+      turnPanel.style.display = 'none';
+      transitionBanner.style.display = 'none';
+      const msg = data.user_message || data.error || 'No accessible route is currently available. Please contact the campus administration.';
+      return { ok: false, message: msg };
+    }
+
+    await applyBackendRoutePayload(data);
+    return { ok: true, data };
+  }
+
+  async function resolveTextQuery(queryStr) {
+    const firstToken = queryStr.includes('—') ? queryStr.split('—')[0].trim() : queryStr.trim();
+    const res = await fetch(`/api/search?q=${encodeURIComponent(firstToken)}`);
+    if (!res.ok) return null;
+    const data = await res.json();
+    const hit = (data.results || [])[0];
+    if (!hit) return null;
+    return { type: hit.type === 'facility' ? 'facility' : 'room', id: hit.id };
+  }
+
+  async function loadSelectedFloor(floorId) {
+    const floor = availableFloors.find(f => Number(f.id) === Number(floorId));
+    if (!floor) return;
+
+    currentActiveFloor = floor;
+    floorTitleEl.textContent = floor.floor_name;
+    floorTitleEl.classList.remove('is-floor-updating');
+    void floorTitleEl.offsetWidth;
+    floorTitleEl.classList.add('is-floor-updating');
+
+    const mapUrl = `/api/floors/${floor.id}/map`;
+    const [mapOk, roomsRes, facRes] = await Promise.all([
+      viewer.loadFloorMap(floor.id, mapUrl),
+      fetch(`/api/floors/${floor.id}/rooms`).catch(() => null),
+      fetch(`/api/floors/${floor.id}/facilities`).catch(() => null),
+    ]);
+
+    if (mapOk && roomsRes && roomsRes.ok) {
+      const roomsData = await roomsRes.json();
+      viewer.setRooms(roomsData.rooms || []);
+    }
+    if (mapOk && facRes && facRes.ok) {
+      const facData = await facRes.json();
+      viewer.setFacilities(facData.facilities || []);
+    }
+    if (mapOk && activeRouteData) {
+      viewer.renderRouteOverlay(activeRouteData, floor.id);
+      updateTransitionBannerForFloor(floor.id);
+      highlightFloorGroup(floor.id);
+    }
+  }
+
+  async function initFloors() {
+    try {
+      const res = await fetch('/api/floors');
+      if (!res.ok) throw new Error('Failed to load floors');
+      const data = await res.json();
+      availableFloors = data.floors || [];
+
+      if (availableFloors.length === 0) {
+        floorTitleEl.textContent = 'No floors registered';
+        return;
+      }
+
+      const urlParams     = new URLSearchParams(window.location.search);
+      const fromRoomParam = parseInt(urlParams.get('from_room_id'), 10);
+      const toRoomParam   = parseInt(urlParams.get('to_room_id'), 10);
+      const fromFacParam  = parseInt(urlParams.get('from_facility_id'), 10);
+      const toFacParam    = parseInt(urlParams.get('to_facility_id'), 10);
+
+      const hasFromId = Number.isFinite(fromRoomParam) || Number.isFinite(fromFacParam);
+      const hasToId   = Number.isFinite(toRoomParam) || Number.isFinite(toFacParam);
+
+      let matchedPayload = null;
+      try {
+        const rawCached = sessionStorage.getItem('scin_active_route');
+        sessionStorage.removeItem('scin_active_route');
+        if (rawCached && hasFromId && hasToId) {
+          const parsed = JSON.parse(rawCached);
+          const expectedFromType = Number.isFinite(fromFacParam) ? 'facility' : 'room';
+          const expectedFromId   = Number.isFinite(fromFacParam) ? fromFacParam : fromRoomParam;
+          const expectedToType   = Number.isFinite(toFacParam) ? 'facility' : 'room';
+          const expectedToId     = Number.isFinite(toFacParam) ? toFacParam : toRoomParam;
+          const isFresh = parsed && parsed.created_at && (Date.now() - parsed.created_at) < 120000;
+          if (
+            isFresh &&
+            parsed.from_type === expectedFromType &&
+            Number(parsed.from_id) === expectedFromId &&
+            parsed.to_type === expectedToType &&
+            Number(parsed.to_id) === expectedToId &&
+            parsed.payload
+          ) {
+            matchedPayload = parsed.payload;
+          }
+        }
+      } catch (_) {}
+
+      if (matchedPayload) {
+        await applyBackendRoutePayload(matchedPayload);
+        return;
+      }
+
+      if (hasFromId && hasToId) {
+        const fromSpec = Number.isFinite(fromFacParam)
+          ? { type: 'facility', id: fromFacParam }
+          : { type: 'room', id: fromRoomParam };
+        const toSpec = Number.isFinite(toFacParam)
+          ? { type: 'facility', id: toFacParam }
+          : { type: 'room', id: toRoomParam };
+
+        const result = await fetchAndDisplayShortestRoute(fromSpec, toSpec);
+        if (!result || !result.ok) {
+          const errMsg = (result && result.message) || 'No valid route could be found between the selected locations.';
+          window.location.replace(`/search?error=${encodeURIComponent(errMsg)}`);
+          return;
+        }
+        return;
+      }
+
+      const startQ = (urlParams.get('from') || '').trim();
+      const destQ  = (urlParams.get('to') || '').trim();
+      if (startQ && destQ) {
+        const [fromSpec, toSpec] = await Promise.all([resolveTextQuery(startQ), resolveTextQuery(destQ)]);
+        if (fromSpec && toSpec) {
+          const result = await fetchAndDisplayShortestRoute(fromSpec, toSpec);
+          if (result && result.ok) return;
+        }
+      }
+
+      const floorQuery = parseInt(urlParams.get('floor'), 10);
+      const defaultFloor = (floorQuery && availableFloors.find(f => f.id === floorQuery))
+        || availableFloors.find(f => f.floor_number === 0)
+        || availableFloors[0];
+
+      await loadSelectedFloor(defaultFloor.id);
+
+      const selectRoomParam = urlParams.get('select_room');
+      if (selectRoomParam) {
+        viewer.selectRoom(selectRoomParam, true);
+      }
+
+      noRoutePrompt.style.display = 'flex';
+    } catch (err) {
+      console.error('Navigation initialization error:', err);
+      floorTitleEl.textContent = 'Unable to load floor map';
+    }
+  }
+
+  initFloors();
+});
+</script>
+{% endblock %}

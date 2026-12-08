@@ -1,0 +1,1033 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard — Smart College Indoor Navigation System{% endblock %}
+
+{% block content %}
+<div class="admin-shell" data-csrf="{{ csrf_token }}">
+
+  <!-- Sidebar Navigation -->
+  <aside class="admin-sidebar" aria-label="Admin Dashboard Sections">
+    <div class="admin-sidebar__profile">
+      <span class="badge badge--primary">{{ admin_role | upper }}</span>
+      <div class="admin-sidebar__user">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>{{ admin_username }}</span>
+      </div>
+    </div>
+
+    <button type="button" class="admin-tab-btn is-active" data-tab="sec-stats">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
+      Project Statistics
+    </button>
+    <button type="button" class="admin-tab-btn" data-tab="sec-rooms">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4h3a2 2 0 0 1 2 2v14"/><path d="M2 20h3"/><path d="M13 20h9"/><path d="M10 12v.01"/><path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z"/></svg>
+      Rooms &amp; Restrictions
+    </button>
+    <button type="button" class="admin-tab-btn" data-tab="sec-floors">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>
+      Manage Floors
+    </button>
+    <button type="button" class="admin-tab-btn" data-tab="sec-facilities">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+      Categories &amp; Facilities
+    </button>
+    <button type="button" class="admin-tab-btn" data-tab="sec-graph">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg>
+      Nodes &amp; Connections
+    </button>
+    <button type="button" class="admin-tab-btn" data-tab="sec-stairs">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4v-4h4v-4h4V8h4"/></svg>
+      Staircase Connections
+    </button>
+    <button type="button" class="admin-tab-btn" data-tab="sec-blocks">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
+      Block / Unblock Paths
+    </button>
+    <button type="button" class="admin-tab-btn" data-tab="sec-scale">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>
+      Map Scale &amp; Settings
+    </button>
+    <button type="button" class="admin-tab-btn" data-tab="sec-validate">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+      Validate Graph &amp; SVGs
+    </button>
+
+    <hr style="margin-block: 8px;" />
+    <a href="{{ url_for('navigation_bp.navigate_page') }}" class="btn btn--outline btn--sm" style="width: 100%;">
+      Open Public Map
+    </a>
+    <form method="POST" action="{{ url_for('admin_bp.logout') }}" style="margin-top: 4px;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <button type="submit" class="btn btn--danger btn--sm" style="width: 100%;" id="btn-admin-logout">
+        Sign Out
+      </button>
+    </form>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="admin-main">
+    <div id="admin-toast" class="route-feedback" role="status" aria-live="polite" style="display: none;"></div>
+
+    <!-- 1. Project Statistics -->
+    <section id="sec-stats" class="admin-section is-active panel-animate">
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+        <div>
+          <h1 style="font-size: 20px;">Campus Navigation Statistics</h1>
+          <p class="text-small">Live counts from SQLite (<code>campus.db</code>) across all 6 floor blueprints.</p>
+        </div>
+        <button type="button" class="btn btn--outline btn--sm" onclick="loadStats()">Refresh</button>
+      </div>
+      <div id="stats-cards" class="admin-stat-grid"></div>
+      <div class="grid-2 mt-6">
+        <div>
+          <h3 style="font-size: 14px; margin-bottom: 8px;">Rooms per Floor</h3>
+          <div class="admin-table-wrap"><table class="admin-table" id="tbl-rooms-by-floor"><thead><tr><th>Level</th><th>Floor</th><th>Rooms</th></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div>
+          <h3 style="font-size: 14px; margin-bottom: 8px;">Rooms &amp; Verified Facilities by Category</h3>
+          <div class="admin-table-wrap"><table class="admin-table" id="tbl-by-category"><thead><tr><th>Type</th><th>Category</th><th>Count</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Rooms Management -->
+    <section id="sec-rooms" class="admin-section panel-animate">
+      <h2 style="font-size: 18px; margin-bottom: 10px;">Add / Edit / Delete Room Records</h2>
+      <form id="form-room" class="admin-form-grid">
+        <input type="hidden" id="rm-edit-id" value="" />
+        <div class="admin-field">
+          <label for="rm-floor">Floor</label>
+          <select id="rm-floor" required></select>
+        </div>
+        <div class="admin-field">
+          <label for="rm-number">Room Number / Code</label>
+          <input type="text" id="rm-number" required placeholder="e.g. 129" />
+        </div>
+        <div class="admin-field">
+          <label for="rm-name">Room Name</label>
+          <input type="text" id="rm-name" required placeholder="e.g. AI Research Lab" />
+        </div>
+        <div class="admin-field">
+          <label for="rm-dept">Department</label>
+          <input type="text" id="rm-dept" placeholder="e.g. Computer Science" value="General" />
+        </div>
+        <div class="admin-field">
+          <label for="rm-cat">Category</label>
+          <select id="rm-cat">
+            {% for c in room_categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="admin-field">
+          <label for="rm-svg-id">SVG Element ID (Optional)</label>
+          <input type="text" id="rm-svg-id" placeholder="e.g. room-129" />
+        </div>
+        <div class="admin-field">
+          <label for="rm-x">Verified Door X (Optional)</label>
+          <input type="number" step="0.1" min="0" id="rm-x" placeholder="SVG X" />
+        </div>
+        <div class="admin-field">
+          <label for="rm-y">Verified Door Y (Optional)</label>
+          <input type="number" step="0.1" min="0" id="rm-y" placeholder="SVG Y" />
+        </div>
+        <div class="admin-field">
+          <label for="rm-desc">Description</label>
+          <input type="text" id="rm-desc" placeholder="Notes or capacity" />
+        </div>
+        <div class="admin-field" style="justify-content: center;">
+          <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; text-transform: none; color: #FCA5A5;">
+            <input type="checkbox" id="rm-restricted" /> Restricted Area (Block public routing)
+          </label>
+        </div>
+        <div class="admin-field" style="justify-content: flex-end; flex-direction: row; align-items: flex-end; gap: 8px;">
+          <button type="submit" class="btn btn--primary btn--sm" id="btn-save-room">Save Room</button>
+          <button type="button" class="btn btn--outline btn--sm" onclick="resetRoomForm()">Reset</button>
+        </div>
+      </form>
+
+      <div class="flex flex-wrap gap-2 mb-4">
+        <select id="filter-rm-floor" class="form-control form-control--sm" style="max-width: 220px;" onchange="loadRooms()"></select>
+        <input type="text" id="filter-rm-q" class="form-control form-control--sm" style="max-width: 260px;" placeholder="Filter rooms…" oninput="loadRooms()" />
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table" id="tbl-rooms">
+          <thead><tr><th>ID</th><th>Floor</th><th>Room No</th><th>Name</th><th>Category</th><th>Access</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Floors Management -->
+    <section id="sec-floors" class="admin-section panel-animate">
+      <h2 style="font-size: 18px; margin-bottom: 10px;">Manage Floor Information</h2>
+      <p class="text-small mb-4">Original SVG map files in <code>static/maps/</code> are preserved byte-for-byte.</p>
+      <form id="form-floor" class="admin-form-grid">
+        <input type="hidden" id="fl-edit-id" value="" />
+        <div class="admin-field">
+          <label for="fl-number">Floor Level Number</label>
+          <input type="number" id="fl-number" required placeholder="e.g. 0" />
+        </div>
+        <div class="admin-field">
+          <label for="fl-name">Floor Name</label>
+          <input type="text" id="fl-name" required placeholder="e.g. Ground Floor" />
+        </div>
+        <div class="admin-field">
+          <label for="fl-map">SVG Map Path (Relative to static/)</label>
+          <input type="text" id="fl-map" placeholder="maps/ground_floor.svg" />
+        </div>
+        <div class="admin-field" style="justify-content: flex-end; flex-direction: row; align-items: flex-end; gap: 8px;">
+          <button type="submit" class="btn btn--primary btn--sm">Save Floor</button>
+          <button type="button" class="btn btn--outline btn--sm" onclick="document.getElementById('form-floor').reset(); document.getElementById('fl-edit-id').value='';">Clear</button>
+        </div>
+      </form>
+      <div class="admin-table-wrap">
+        <table class="admin-table" id="tbl-floors">
+          <thead><tr><th>ID</th><th>Level</th><th>Floor Name</th><th>Map Path</th><th>Rooms</th><th>Facilities</th><th>Nodes</th><th>Edit</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Categories & Verified Facilities -->
+    <section id="sec-facilities" class="admin-section panel-animate">
+      <h2 style="font-size: 18px; margin-bottom: 10px;">Manage Room Categories &amp; Verified Facilities</h2>
+      <p class="text-small mb-4">Only add washrooms, drinking-water dispensers, or amenities when their floor locations are physically verified.</p>
+      <form id="form-facility" class="admin-form-grid">
+        <input type="hidden" id="fac-edit-id" value="" />
+        <div class="admin-field">
+          <label for="fac-floor">Floor</label>
+          <select id="fac-floor" required></select>
+        </div>
+        <div class="admin-field">
+          <label for="fac-name">Facility Name</label>
+          <input type="text" id="fac-name" required placeholder="e.g. Verified Water Cooler G-East" />
+        </div>
+        <div class="admin-field">
+          <label for="fac-cat">Facility Category</label>
+          <select id="fac-cat">
+            {% for fc in facility_categories %}<option value="{{ fc }}">{{ fc }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="admin-field">
+          <label for="fac-x">Verified X Coord (SVG)</label>
+          <input type="number" step="0.1" min="0" id="fac-x" required placeholder="e.g. 912.0" />
+        </div>
+        <div class="admin-field">
+          <label for="fac-y">Verified Y Coord (SVG)</label>
+          <input type="number" step="0.1" min="0" id="fac-y" required placeholder="e.g. 420.0" />
+        </div>
+        <div class="admin-field">
+          <label for="fac-desc">Description</label>
+          <input type="text" id="fac-desc" placeholder="Location verification note" />
+        </div>
+        <div class="admin-field" style="justify-content: flex-end; flex-direction: row; align-items: flex-end; gap: 8px;">
+          <button type="submit" class="btn btn--primary btn--sm">Save Verified Facility</button>
+          <button type="button" class="btn btn--outline btn--sm" onclick="document.getElementById('form-facility').reset(); document.getElementById('fac-edit-id').value='';">Reset</button>
+        </div>
+      </form>
+
+      <div class="admin-form-grid" style="grid-template-columns: 1fr auto;">
+        <div class="admin-field">
+          <label for="new-dept-tag">Add Custom Department / Category Tag</label>
+          <input type="text" id="new-dept-tag" placeholder="e.g. Robotics &amp; Automation" />
+        </div>
+        <div class="admin-field" style="justify-content: flex-end;">
+          <button type="button" class="btn btn--outline btn--sm" onclick="addDepartmentTag()">+ Add Tag</button>
+        </div>
+      </div>
+      <div id="dept-tags-box" class="flex flex-wrap gap-2 mb-4"></div>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table" id="tbl-facilities">
+          <thead><tr><th>ID</th><th>Floor</th><th>Name</th><th>Category</th><th>SVG Coords</th><th>Actions</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. Navigation Nodes & Connections -->
+    <section id="sec-graph" class="admin-section panel-animate">
+      <h2 style="font-size: 18px; margin-bottom: 10px;">Manage Navigation Nodes &amp; Walkable Connections</h2>
+      <div class="grid-2">
+        <form id="form-node" class="admin-form-grid" style="grid-template-columns: 1fr 1fr;">
+          <div class="admin-field">
+            <label for="nd-floor">Floor</label>
+            <select id="nd-floor" required></select>
+          </div>
+          <div class="admin-field">
+            <label for="nd-type">Node Type</label>
+            <select id="nd-type">
+              {% for nt in node_types %}<option value="{{ nt }}">{{ nt }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="admin-field">
+            <label for="nd-x">X Coord</label>
+            <input type="number" step="0.1" min="0" id="nd-x" required />
+          </div>
+          <div class="admin-field">
+            <label for="nd-y">Y Coord</label>
+            <input type="number" step="0.1" min="0" id="nd-y" required />
+          </div>
+          <div class="admin-field">
+            <label for="nd-label">Label</label>
+            <input type="text" id="nd-label" placeholder="Waypoint label" />
+          </div>
+          <div class="admin-field" style="justify-content: flex-end;">
+            <button type="submit" class="btn btn--primary btn--sm">+ Add Node</button>
+          </div>
+        </form>
+
+        <form id="form-edge" class="admin-form-grid" style="grid-template-columns: 1fr 1fr;">
+          <div class="admin-field">
+            <label for="ed-start">Start Node ID</label>
+            <input type="number" id="ed-start" required />
+          </div>
+          <div class="admin-field">
+            <label for="ed-end">End Node ID</label>
+            <input type="number" id="ed-end" required />
+          </div>
+          <div class="admin-field">
+            <label for="ed-dist">Distance (Auto if blank)</label>
+            <input type="number" step="0.01" min="0.1" id="ed-dist" placeholder="Auto Euclidean" />
+          </div>
+          <div class="admin-field">
+            <label for="ed-type">Edge Type</label>
+            <select id="ed-type">
+              {% for et in edge_types %}<option value="{{ et }}">{{ et }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="admin-field" style="grid-column: span 2; justify-content: flex-end;">
+            <button type="submit" class="btn btn--primary btn--sm">+ Connect Nodes</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="flex gap-2 mb-4">
+        <select id="filter-nd-floor" class="form-control form-control--sm" style="max-width: 240px;" onchange="loadGraphFloor()"></select>
+      </div>
+      <div class="grid-2">
+        <div>
+          <h3 style="font-size: 14px; margin-bottom: 6px;">Nodes on Selected Floor</h3>
+          <div class="admin-table-wrap" style="max-height: 360px; overflow-y: auto;">
+            <table class="admin-table" id="tbl-nodes"><thead><tr><th>ID</th><th>Type</th><th>Coords</th><th>Label</th><th>Del</th></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+        <div>
+          <h3 style="font-size: 14px; margin-bottom: 6px;">Edges Touching Selected Floor</h3>
+          <div class="admin-table-wrap" style="max-height: 360px; overflow-y: auto;">
+            <table class="admin-table" id="tbl-edges"><thead><tr><th>ID</th><th>Nodes</th><th>Dist</th><th>Type</th><th>Del</th></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Staircases & Inter-Floor Connections -->
+    <section id="sec-stairs" class="admin-section panel-animate">
+      <h2 style="font-size: 18px; margin-bottom: 10px;">Staircases &amp; Inter-Floor Connections</h2>
+      <p class="text-small mb-4">Public multi-floor navigation only uses staircase links with <strong>Connection Verified = Yes</strong>.</p>
+      <form id="form-stair-link" class="admin-form-grid">
+        <div class="admin-field">
+          <label for="sl-from">From Staircase Landing</label>
+          <select id="sl-from" required></select>
+        </div>
+        <div class="admin-field">
+          <label for="sl-to">To Staircase Landing</label>
+          <select id="sl-to" required></select>
+        </div>
+        <div class="admin-field">
+          <label for="sl-dist">Transition Weight / Distance</label>
+          <input type="number" step="0.1" min="1" id="sl-dist" value="100.0" required />
+        </div>
+        <div class="admin-field" style="justify-content: center;">
+          <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; text-transform: none; color: #6EE7B7;">
+            <input type="checkbox" id="sl-verified" checked /> Blueprint Connection Verified
+          </label>
+        </div>
+        <div class="admin-field" style="justify-content: flex-end;">
+          <button type="submit" class="btn btn--primary btn--sm">Save Inter-Floor Link</button>
+        </div>
+      </form>
+
+      <div class="admin-table-wrap">
+        <table class="admin-table" id="tbl-stair-links">
+          <thead><tr><th>Edge ID</th><th>From Stair &amp; Floor</th><th>To Stair &amp; Floor</th><th>Weight</th><th>Connection Status</th><th>Action</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. Block & Unblock Paths -->
+    <section id="sec-blocks" class="admin-section panel-animate">
+      <h2 style="font-size: 18px; margin-bottom: 10px;">Block &amp; Unblock Corridors / Staircases</h2>
+      <p class="text-small mb-4">Blocked edges are immediately avoided by both Dijkstra shortest paths and Yen's alternative routes.</p>
+      <div class="flex flex-wrap gap-3 mb-4">
+        <select id="filter-blk-floor" class="form-control form-control--sm" style="max-width: 240px;" onchange="loadBlockableEdges()"></select>
+        <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px;">
+          <input type="checkbox" id="filter-blk-only" onchange="loadBlockableEdges()" /> Show blocked paths only
+        </label>
+      </div>
+      <div class="admin-table-wrap" style="max-height: 460px; overflow-y: auto;">
+        <table class="admin-table" id="tbl-blocks">
+          <thead><tr><th>Edge ID</th><th>Type</th><th>From</th><th>To</th><th>Distance</th><th>Status</th><th>Toggle</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 8. Map Scale & Navigation Settings -->
+    <section id="sec-scale" class="admin-section panel-animate">
+      <h2 style="font-size: 18px; margin-bottom: 10px;">Configure Map Scale &amp; Distance Calibration</h2>
+      <p class="text-small mb-4">Until physical metre calibration is verified, the public website honestly labels distances as <code>SVG units (uncalibrated)</code>.</p>
+      <form id="form-settings" class="admin-form-grid">
+        <div class="admin-field">
+          <label for="set-scale">Map Coordinate Scale (metres per SVG unit)</label>
+          <input type="number" step="0.0001" min="0.001" id="set-scale" required />
+        </div>
+        <div class="admin-field">
+          <label for="set-speed">Walking Speed (m/s)</label>
+          <input type="number" step="0.1" min="0.3" max="5.0" id="set-speed" required />
+        </div>
+        <div class="admin-field">
+          <label for="set-stair-pen">Staircase Penalty (seconds)</label>
+          <input type="number" step="1" min="0" id="set-stair-pen" required />
+        </div>
+        <div class="admin-field">
+          <label for="set-max-routes">Max Alternative Route Search Limit</label>
+          <input type="number" step="1" min="1" max="50" id="set-max-routes" required />
+        </div>
+        <div class="admin-field">
+          <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; text-transform: none;">
+            <input type="checkbox" id="set-recalc" /> Recalculate corridor distances using new scale
+          </label>
+        </div>
+        <div class="admin-field">
+          <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; text-transform: none;">
+            <input type="checkbox" id="set-mark-ver" /> Mark calibrated corridor distances as verified (metres)
+          </label>
+        </div>
+        <div class="admin-field" style="justify-content: flex-end;">
+          <button type="submit" class="btn btn--primary btn--sm">Save Calibration Settings</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 9. Validate Navigation Graph & SVG Checksums -->
+    <section id="sec-validate" class="admin-section panel-animate">
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+        <div>
+          <h2 style="font-size: 18px;">Navigation Graph &amp; Original SVG Integrity Validator</h2>
+          <p class="text-small">Audits reachability, orphan nodes, restricted areas, unverified stairs, and SHA-256 original map hashes.</p>
+        </div>
+        <button type="button" class="btn btn--primary btn--sm" onclick="runGraphValidation()">Run Full Audit</button>
+      </div>
+      <div id="validation-output" class="flex flex-col gap-3"></div>
+    </section>
+
+  </div>
+</div>
+
+<!-- Confirmation Dialog for Destructive Actions -->
+<div id="admin-confirm-modal" class="admin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" style="display: none;">
+  <div class="admin-modal-card panel-animate">
+    <h3 id="confirm-modal-title" style="font-size: 16px; color: #F8FAFC;">Confirm Action</h3>
+    <p id="confirm-modal-msg" style="font-size: 13px; color: var(--clr-text-muted); margin-top: 8px;">Are you sure you want to proceed?</p>
+    <div class="flex justify-end gap-2 mt-4">
+      <button type="button" class="btn btn--outline btn--sm" id="btn-confirm-cancel">Cancel</button>
+      <button type="button" class="btn btn--danger btn--sm" id="btn-confirm-proceed">Confirm</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const CSRF_TOKEN = document.querySelector('.admin-shell')?.dataset.csrf || '';
+let cachedFloors = [];
+const floorsById = new Map();
+const roomsById = new Map();
+const facilitiesById = new Map();
+
+function confirmDestructiveAction(title, message) {
+  return new Promise((resolve) => {
+    const modal = document.getElementById('admin-confirm-modal');
+    const titleEl = document.getElementById('confirm-modal-title');
+    const msgEl = document.getElementById('confirm-modal-msg');
+    const btnOk = document.getElementById('btn-confirm-proceed');
+    const btnCancel = document.getElementById('btn-confirm-cancel');
+    if (!modal) { resolve(true); return; }
+
+    titleEl.textContent = title;
+    msgEl.textContent = message;
+    modal.style.display = 'flex';
+
+    const cleanup = (result) => {
+      modal.style.display = 'none';
+      btnOk.removeEventListener('click', onOk);
+      btnCancel.removeEventListener('click', onCancel);
+      resolve(result);
+    };
+    const onOk = () => cleanup(true);
+    const onCancel = () => cleanup(false);
+
+    btnOk.addEventListener('click', onOk);
+    btnCancel.addEventListener('click', onCancel);
+  });
+}
+
+async function adminApi(url, options = {}) {
+  const opts = Object.assign({ headers: {} }, options);
+  opts.headers['X-CSRF-Token'] = CSRF_TOKEN;
+  if (opts.body && typeof opts.body === 'object') {
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(opts.body);
+  }
+  const res = await fetch(url, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || `HTTP ${res.status}`);
+  }
+  return data;
+}
+
+function showAdminToast(msg, isError = false) {
+  const el = document.getElementById('admin-toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.display = 'block';
+  el.style.background = isError ? 'var(--clr-error-bg)' : 'var(--clr-success-bg)';
+  el.style.color = isError ? '#FCA5A5' : '#86EFAC';
+  el.style.border = `1px solid ${isError ? 'var(--clr-error)' : 'var(--clr-success)'}`;
+  clearTimeout(window._admToastTimer);
+  window._admToastTimer = setTimeout(() => { el.style.display = 'none'; }, 4000);
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('is-active'));
+    document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('is-active'));
+    btn.classList.add('is-active');
+    const sec = document.getElementById(btn.dataset.tab);
+    if (sec) sec.classList.add('is-active');
+  });
+});
+
+async function loadFloorsAndDropdowns() {
+  const data = await adminApi('/api/admin/floors');
+  cachedFloors = data.floors || [];
+  floorsById.clear();
+  cachedFloors.forEach(f => floorsById.set(Number(f.id), f));
+
+  const floorOpts = cachedFloors.map(f => `<option value="${f.id}">${esc(f.floor_name)} (Level ${f.floor_number})</option>`).join('');
+  ['rm-floor', 'fac-floor', 'nd-floor', 'filter-nd-floor'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = floorOpts;
+  });
+  ['filter-rm-floor', 'filter-blk-floor'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = `<option value="">All Floors</option>` + floorOpts;
+  });
+
+  const tbody = document.querySelector('#tbl-floors tbody');
+  if (tbody) {
+    tbody.innerHTML = cachedFloors.map(f => `
+      <tr>
+        <td>${Number(f.id)}</td>
+        <td>${Number(f.floor_number)}</td>
+        <td><strong>${esc(f.floor_name)}</strong></td>
+        <td><code>${esc(f.map_path || '')}</code></td>
+        <td>${Number(f.room_count)}</td>
+        <td>${Number(f.facility_count)}</td>
+        <td>${Number(f.node_count)}</td>
+        <td><button type="button" class="btn btn--outline btn--xs" onclick="editFloor(${Number(f.id)})">Edit</button></td>
+      </tr>
+    `).join('');
+  }
+}
+
+window.editFloor = function(floorId) {
+  const f = floorsById.get(Number(floorId));
+  if (!f) return;
+  document.getElementById('fl-edit-id').value = f.id;
+  document.getElementById('fl-number').value = f.floor_number;
+  document.getElementById('fl-name').value = f.floor_name;
+  document.getElementById('fl-map').value = f.map_path || '';
+};
+
+document.getElementById('form-floor').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const editId = document.getElementById('fl-edit-id').value;
+    const body = {
+      building_id: cachedFloors[0]?.building_id || 1,
+      floor_number: parseInt(document.getElementById('fl-number').value, 10),
+      floor_name: document.getElementById('fl-name').value,
+      map_path: document.getElementById('fl-map').value,
+    };
+    if (editId) {
+      await adminApi(`/api/admin/floors/${editId}`, { method: 'PUT', body });
+      showAdminToast('Floor updated.');
+    } else {
+      await adminApi('/api/admin/floors', { method: 'POST', body });
+      showAdminToast('Floor created.');
+    }
+    document.getElementById('form-floor').reset();
+    document.getElementById('fl-edit-id').value = '';
+    await loadFloorsAndDropdowns();
+    await loadStats();
+  } catch (err) { showAdminToast(err.message, true); }
+});
+
+async function loadStats() {
+  const s = await adminApi('/api/admin/stats');
+  const cards = [
+    ['Floors', s.floors],
+    ['Total Rooms', s.rooms],
+    ['Restricted Rooms', s.restricted_rooms],
+    ['Verified Facilities', s.facilities],
+    ['Navigation Nodes', s.navigation_nodes],
+    ['Navigation Edges', s.navigation_edges],
+    ['Blocked Paths', s.blocked_edges],
+    ['Staircase Shafts', s.staircases],
+    ['Unverified Stair Links', s.unverified_stair_connections],
+    ['Coordinate Scale', s.is_scale_calibrated ? `${s.map_coordinate_scale} m/unit` : `${s.map_coordinate_scale} (SVG uncalibrated)`],
+  ];
+  document.getElementById('stats-cards').innerHTML = cards.map(([lbl, val]) => `
+    <div class="admin-stat-card">
+      <div class="admin-stat-val">${esc(val)}</div>
+      <div class="admin-stat-lbl">${esc(lbl)}</div>
+    </div>
+  `).join('');
+
+  document.querySelector('#tbl-rooms-by-floor tbody').innerHTML = (s.rooms_by_floor || []).map(r => `
+    <tr><td>${r.floor_number}</td><td>${esc(r.floor_name)}</td><td><strong>${r.room_count}</strong></td></tr>
+  `).join('');
+
+  const catRows = [
+    ...(s.rooms_by_category || []).map(c => `<tr><td><span class="badge badge--primary">Room</span></td><td>${esc(c.category)}</td><td>${c.count}</td></tr>`),
+    ...(s.facilities_by_category || []).map(c => `<tr><td><span class="badge badge--success">Facility</span></td><td>${esc(c.category)}</td><td>${c.count}</td></tr>`),
+  ];
+  document.querySelector('#tbl-by-category tbody').innerHTML = catRows.join('');
+}
+
+async function loadRooms() {
+  const fid = document.getElementById('filter-rm-floor').value;
+  const q = document.getElementById('filter-rm-q').value;
+  const params = new URLSearchParams();
+  if (fid) params.set('floor_id', fid);
+  if (q) params.set('q', q);
+  const data = await adminApi(`/api/admin/rooms?${params}`);
+  const rooms = data.rooms || [];
+  roomsById.clear();
+  rooms.forEach(r => roomsById.set(Number(r.id), r));
+  document.querySelector('#tbl-rooms tbody').innerHTML = rooms.map(r => `
+    <tr>
+      <td>${Number(r.id)}</td>
+      <td>${esc(r.floor_name)}</td>
+      <td><strong>${esc(r.room_number)}</strong></td>
+      <td>${esc(r.room_name)}</td>
+      <td>${esc(r.category)}</td>
+      <td>${r.is_restricted ? '<span class="badge badge--restricted">Restricted</span>' : '<span class="badge badge--success">Public</span>'}</td>
+      <td class="flex gap-1">
+        <button type="button" class="btn btn--outline btn--xs" onclick="editRoom(${Number(r.id)})">Edit</button>
+        <button type="button" class="btn btn--danger btn--xs" onclick="deleteRoom(${Number(r.id)})">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+window.editRoom = function(roomId) {
+  const r = roomsById.get(Number(roomId));
+  if (!r) return;
+  document.getElementById('rm-edit-id').value = r.id;
+  document.getElementById('rm-floor').value = r.floor_id;
+  document.getElementById('rm-number').value = r.room_number;
+  document.getElementById('rm-name').value = r.room_name;
+  document.getElementById('rm-dept').value = r.department || '';
+  document.getElementById('rm-cat').value = r.category;
+  document.getElementById('rm-svg-id').value = r.svg_element_id || '';
+  document.getElementById('rm-desc').value = r.description || '';
+  document.getElementById('rm-restricted').checked = Boolean(r.is_restricted);
+};
+
+window.resetRoomForm = function() {
+  document.getElementById('form-room').reset();
+  document.getElementById('rm-edit-id').value = '';
+};
+
+window.deleteRoom = async function(id) {
+  const r = roomsById.get(Number(id));
+  const label = r ? r.room_number : `#${id}`;
+  const ok = await confirmDestructiveAction('Delete Room Record', `Delete room "${label}" and its doorway node links?`);
+  if (!ok) return;
+  try {
+    await adminApi(`/api/admin/rooms/${id}`, { method: 'DELETE' });
+    showAdminToast(`Deleted room #${id}.`);
+    await loadRooms();
+    await loadStats();
+  } catch (err) { showAdminToast(err.message, true); }
+};
+
+document.getElementById('form-room').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const editId = document.getElementById('rm-edit-id').value;
+    const body = {
+      floor_id: parseInt(document.getElementById('rm-floor').value, 10),
+      room_number: document.getElementById('rm-number').value,
+      room_name: document.getElementById('rm-name').value,
+      department: document.getElementById('rm-dept').value,
+      category: document.getElementById('rm-cat').value,
+      svg_element_id: document.getElementById('rm-svg-id').value,
+      x_coord: document.getElementById('rm-x').value,
+      y_coord: document.getElementById('rm-y').value,
+      description: document.getElementById('rm-desc').value,
+      is_restricted: document.getElementById('rm-restricted').checked,
+    };
+    if (editId) {
+      await adminApi(`/api/admin/rooms/${editId}`, { method: 'PUT', body });
+      showAdminToast('Room updated.');
+    } else {
+      await adminApi('/api/admin/rooms', { method: 'POST', body });
+      showAdminToast('Room added.');
+    }
+    resetRoomForm();
+    await loadRooms();
+    await loadStats();
+  } catch (err) { showAdminToast(err.message, true); }
+});
+
+async function loadFacilitiesAndTags() {
+  const [facData, catData] = await Promise.all([
+    adminApi('/api/admin/facilities'),
+    adminApi('/api/admin/categories'),
+  ]);
+  const facilities = facData.facilities || [];
+  facilitiesById.clear();
+  facilities.forEach(f => facilitiesById.set(Number(f.id), f));
+  document.querySelector('#tbl-facilities tbody').innerHTML = facilities.map(f => `
+    <tr>
+      <td>${Number(f.id)}</td>
+      <td>${esc(f.floor_name)}</td>
+      <td><strong>${esc(f.facility_name)}</strong></td>
+      <td>${esc(f.category)}</td>
+      <td>(${f.x_coord ?? '—'}, ${f.y_coord ?? '—'})</td>
+      <td class="flex gap-1">
+        <button type="button" class="btn btn--outline btn--xs" onclick="editFacility(${Number(f.id)})">Edit</button>
+        <button type="button" class="btn btn--danger btn--xs" onclick="deleteFacility(${Number(f.id)})">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+
+  document.getElementById('dept-tags-box').innerHTML = (catData.custom_department_tags || []).map(t =>
+    `<span class="badge badge--primary">${esc(t)}</span>`
+  ).join('');
+}
+
+window.editFacility = function(facId) {
+  const f = facilitiesById.get(Number(facId));
+  if (!f) return;
+  document.getElementById('fac-edit-id').value = f.id;
+  document.getElementById('fac-floor').value = f.floor_id;
+  document.getElementById('fac-name').value = f.facility_name;
+  document.getElementById('fac-cat').value = f.category;
+  document.getElementById('fac-x').value = f.x_coord ?? '';
+  document.getElementById('fac-y').value = f.y_coord ?? '';
+  document.getElementById('fac-desc').value = f.description || '';
+};
+
+window.deleteFacility = async function(id) {
+  const f = facilitiesById.get(Number(id));
+  const name = f ? f.facility_name : `#${id}`;
+  const ok = await confirmDestructiveAction('Delete Facility', `Delete verified facility "${name}"?`);
+  if (!ok) return;
+  try {
+    await adminApi(`/api/admin/facilities/${id}`, { method: 'DELETE' });
+    showAdminToast(`Deleted facility #${id}.`);
+    await loadFacilitiesAndTags();
+    await loadStats();
+  } catch (err) { showAdminToast(err.message, true); }
+};
+
+window.addDepartmentTag = async function() {
+  const inp = document.getElementById('new-dept-tag');
+  if (!inp.value.trim()) return;
+  try {
+    await adminApi('/api/admin/categories', { method: 'POST', body: { tag: inp.value.trim() } });
+    inp.value = '';
+    showAdminToast('Custom tag saved.');
+    await loadFacilitiesAndTags();
+  } catch (err) { showAdminToast(err.message, true); }
+};
+
+document.getElementById('form-facility').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const editId = document.getElementById('fac-edit-id').value;
+    const body = {
+      floor_id: parseInt(document.getElementById('fac-floor').value, 10),
+      facility_name: document.getElementById('fac-name').value,
+      category: document.getElementById('fac-cat').value,
+      x_coord: parseFloat(document.getElementById('fac-x').value),
+      y_coord: parseFloat(document.getElementById('fac-y').value),
+      description: document.getElementById('fac-desc').value,
+    };
+    if (editId) {
+      await adminApi(`/api/admin/facilities/${editId}`, { method: 'PUT', body });
+      showAdminToast('Facility updated.');
+    } else {
+      await adminApi('/api/admin/facilities', { method: 'POST', body });
+      showAdminToast('Verified facility added and linked to corridor graph.');
+    }
+    document.getElementById('form-facility').reset();
+    document.getElementById('fac-edit-id').value = '';
+    await loadFacilitiesAndTags();
+    await loadStats();
+  } catch (err) { showAdminToast(err.message, true); }
+});
+
+async function loadGraphFloor() {
+  const fid = document.getElementById('filter-nd-floor').value;
+  if (!fid) return;
+  const [ndData, edData] = await Promise.all([
+    adminApi(`/api/admin/nodes?floor_id=${fid}`),
+    adminApi(`/api/admin/edges?floor_id=${fid}`),
+  ]);
+  document.querySelector('#tbl-nodes tbody').innerHTML = (ndData.nodes || []).map(n => `
+    <tr>
+      <td>${n.id}</td>
+      <td><code>${esc(n.node_type)}</code></td>
+      <td>(${n.x_coord}, ${n.y_coord})</td>
+      <td>${esc(n.label || '')}</td>
+      <td><button type="button" class="btn btn--danger btn--xs" onclick="delNode(${n.id})">Delete</button></td>
+    </tr>
+  `).join('');
+  document.querySelector('#tbl-edges tbody').innerHTML = (edData.edges || []).map(e => `
+    <tr>
+      <td>${e.id}</td>
+      <td>#${e.start_node_id} ↔ #${e.end_node_id}</td>
+      <td>${e.distance_metres}</td>
+      <td>${esc(e.edge_type)}</td>
+      <td><button type="button" class="btn btn--danger btn--xs" onclick="delEdge(${e.id})">Delete</button></td>
+    </tr>
+  `).join('');
+}
+
+window.delNode = async function(id) {
+  const ok = await confirmDestructiveAction('Delete Navigation Node', `Delete node #${id} and any edges attached to it?`);
+  if (!ok) return;
+  try { await adminApi(`/api/admin/nodes/${id}`, { method: 'DELETE' }); await loadGraphFloor(); await loadStats(); showAdminToast(`Deleted node #${id}.`); }
+  catch (err) { showAdminToast(err.message, true); }
+};
+window.delEdge = async function(id) {
+  const ok = await confirmDestructiveAction('Delete Navigation Edge', `Remove connection edge #${id} from the graph?`);
+  if (!ok) return;
+  try { await adminApi(`/api/admin/edges/${id}`, { method: 'DELETE' }); await loadGraphFloor(); await loadStats(); showAdminToast(`Deleted edge #${id}.`); }
+  catch (err) { showAdminToast(err.message, true); }
+};
+
+document.getElementById('form-node').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await adminApi('/api/admin/nodes', {
+      method: 'POST',
+      body: {
+        floor_id: parseInt(document.getElementById('nd-floor').value, 10),
+        node_type: document.getElementById('nd-type').value,
+        x_coord: parseFloat(document.getElementById('nd-x').value),
+        y_coord: parseFloat(document.getElementById('nd-y').value),
+        label: document.getElementById('nd-label').value,
+      }
+    });
+    showAdminToast('Navigation node created.');
+    await loadGraphFloor();
+    await loadStats();
+  } catch (err) { showAdminToast(err.message, true); }
+});
+
+document.getElementById('form-edge').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await adminApi('/api/admin/edges', {
+      method: 'POST',
+      body: {
+        start_node_id: parseInt(document.getElementById('ed-start').value, 10),
+        end_node_id: parseInt(document.getElementById('ed-end').value, 10),
+        distance_metres: document.getElementById('ed-dist').value,
+        edge_type: document.getElementById('ed-type').value,
+      }
+    });
+    showAdminToast('Walkable edge created.');
+    await loadGraphFloor();
+    await loadBlockableEdges();
+    await loadStats();
+  } catch (err) { showAdminToast(err.message, true); }
+});
+
+async function loadStaircases() {
+  const data = await adminApi('/api/admin/staircases');
+  const stairs = data.staircases || [];
+  const stairOpts = stairs.map(s => `<option value="${s.id}">${esc(s.stair_code)} — ${esc(s.floor_name)} (#${s.id})</option>`).join('');
+  document.getElementById('sl-from').innerHTML = stairOpts;
+  document.getElementById('sl-to').innerHTML = stairOpts;
+
+  document.querySelector('#tbl-stair-links tbody').innerHTML = (data.staircase_links || []).map(l => `
+    <tr>
+      <td>#${l.edge_id}</td>
+      <td><strong>${esc(l.from_stair_code || 'Stair')}</strong> (${esc(l.from_floor_name)})</td>
+      <td><strong>${esc(l.to_stair_code || 'Stair')}</strong> (${esc(l.to_floor_name)})</td>
+      <td>${l.distance_metres}</td>
+      <td>${l.connection_verified ? '<span class="badge badge--success">Confirmed</span>' : '<span class="badge badge--neutral">Unverified</span>'}</td>
+      <td>
+        <button type="button" class="btn btn--outline btn--xs" onclick="toggleStairConn(${l.edge_id}, ${!l.connection_verified})">
+          ${l.connection_verified ? 'Mark Unverified' : 'Verify Connection'}
+        </button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+window.toggleStairConn = async function(edgeId, verified) {
+  try {
+    await adminApi(`/api/admin/edges/${edgeId}`, { method: 'PATCH', body: { connection_verified: verified } });
+    showAdminToast(`Updated staircase link #${edgeId}.`);
+    await loadStaircases();
+    await loadStats();
+  } catch (err) { showAdminToast(err.message, true); }
+};
+
+document.getElementById('form-stair-link').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await adminApi('/api/admin/staircase-links', {
+      method: 'POST',
+      body: {
+        from_staircase_id: parseInt(document.getElementById('sl-from').value, 10),
+        to_staircase_id: parseInt(document.getElementById('sl-to').value, 10),
+        distance_metres: parseFloat(document.getElementById('sl-dist').value),
+        connection_verified: document.getElementById('sl-verified').checked,
+      }
+    });
+    showAdminToast('Staircase connection saved.');
+    await loadStaircases();
+    await loadStats();
+  } catch (err) { showAdminToast(err.message, true); }
+});
+
+async function loadBlockableEdges() {
+  const fid = document.getElementById('filter-blk-floor').value;
+  const blkOnly = document.getElementById('filter-blk-only').checked ? '1' : '';
+  const params = new URLSearchParams();
+  if (fid) params.set('floor_id', fid);
+  if (blkOnly) params.set('blocked_only', '1');
+  const data = await adminApi(`/api/admin/edges?${params}`);
+  document.querySelector('#tbl-blocks tbody').innerHTML = (data.edges || []).map(e => `
+    <tr>
+      <td>#${e.id}</td>
+      <td>${esc(e.edge_type)}</td>
+      <td>${esc(e.start_label || `#${e.start_node_id}`)} (${esc(e.from_floor_name)})</td>
+      <td>${esc(e.end_label || `#${e.end_node_id}`)} (${esc(e.to_floor_name)})</td>
+      <td>${e.distance_metres}</td>
+      <td>${e.is_blocked ? '<span class="badge badge--restricted">Blocked</span>' : '<span class="badge badge--success">Open</span>'}</td>
+      <td>
+        <button type="button" class="btn ${e.is_blocked ? 'btn--primary' : 'btn--danger'} btn--xs" onclick="toggleEdgeBlock(${e.id}, ${!e.is_blocked})">
+          ${e.is_blocked ? 'Unblock Path' : 'Block Path'}
+        </button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+window.toggleEdgeBlock = async function(edgeId, blockState) {
+  if (blockState) {
+    const ok = await confirmDestructiveAction('Block Navigation Path', `Block edge #${edgeId} from public routing?`);
+    if (!ok) return;
+  }
+  try {
+    await adminApi(`/api/admin/edges/${edgeId}/block`, { method: 'PATCH', body: { is_blocked: blockState } });
+    showAdminToast(`Edge #${edgeId} is now ${blockState ? 'BLOCKED' : 'OPEN'}.`);
+    await loadBlockableEdges();
+    await loadStats();
+  } catch (err) { showAdminToast(err.message, true); }
+};
+
+async function loadSettings() {
+  const data = await adminApi('/api/admin/settings');
+  const map = {};
+  (data.settings || []).forEach(s => { map[s.setting_key] = s.setting_value; });
+  document.getElementById('set-scale').value = map.map_coordinate_scale || '1.0';
+  document.getElementById('set-speed').value = map.walking_speed_mps || '1.4';
+  document.getElementById('set-stair-pen').value = map.stair_penalty_seconds || '15.0';
+  document.getElementById('set-max-routes').value = map.max_route_search_limit || '15';
+}
+
+document.getElementById('form-settings').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await adminApi('/api/admin/settings', {
+      method: 'PUT',
+      body: {
+        settings: {
+          map_coordinate_scale: parseFloat(document.getElementById('set-scale').value),
+          walking_speed_mps: parseFloat(document.getElementById('set-speed').value),
+          stair_penalty_seconds: parseFloat(document.getElementById('set-stair-pen').value),
+          max_route_search_limit: parseInt(document.getElementById('set-max-routes').value, 10),
+        },
+        recalculate_corridor_distances: document.getElementById('set-recalc').checked,
+        mark_corridors_verified: document.getElementById('set-mark-ver').checked,
+      }
+    });
+    showAdminToast('Navigation scale & parameters updated.');
+    await loadStats();
+  } catch (err) { showAdminToast(err.message, true); }
+});
+
+async function runGraphValidation() {
+  const v = await adminApi('/api/admin/validate-graph');
+  const box = document.getElementById('validation-output');
+  box.innerHTML = `
+    <div class="admin-stat-card">
+      <strong>Status:</strong> ${v.healthy ? '<span class="badge badge--success">Graph &amp; Original SVG Hashes Intact</span>' : '<span class="badge badge--restricted">Issues Detected</span>'}
+      <div class="text-small mt-2">
+        Total Nodes: <strong>${v.total_nodes}</strong> · Total Edges: <strong>${v.total_edges}</strong> ·
+        Main Walkable Component: <strong>${v.main_component_node_count} nodes</strong> ·
+        Orphan Nodes: <strong>${v.orphan_nodes.length}</strong> ·
+        Unmapped Public Rooms: <strong>${v.unmapped_public_rooms.length}</strong>
+      </div>
+    </div>
+    <div class="admin-stat-card">
+      <strong>Restricted Areas (${v.restricted_rooms.length}):</strong>
+      <div class="text-small mt-1">${v.restricted_rooms.map(r => `${esc(r.room_number)} (${esc(r.room_name)} — ${esc(r.floor_name)})`).join(', ') || 'None'}</div>
+    </div>
+    <div class="admin-stat-card">
+      <strong>Disconnected Rooms Awaiting Staircase Verification (${v.disconnected_public_rooms.length}):</strong>
+      <div class="text-small mt-1">${v.disconnected_public_rooms.map(r => `${esc(r.room_number)} on ${esc(r.floor_name)}`).join(', ') || 'None'}</div>
+    </div>
+    <div class="admin-stat-card">
+      <strong>Original 6 SVG SHA-256 Integrity:</strong>
+      <div class="text-small mt-1">${v.svg_integrity.map(s => `${s.intact ? 'INTACT' : 'MODIFIED'} — ${esc(s.file)}`).join('<br>')}</div>
+    </div>
+  `;
+}
+
+(async function initAdmin() {
+  try {
+    await loadFloorsAndDropdowns();
+    await Promise.all([
+      loadStats(),
+      loadRooms(),
+      loadFacilitiesAndTags(),
+      loadGraphFloor(),
+      loadStaircases(),
+      loadBlockableEdges(),
+      loadSettings(),
+      runGraphValidation(),
+    ]);
+  } catch (err) {
+    showAdminToast(err.message, true);
+  }
+})();
+</script>
+{% endblock %}
